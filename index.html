@@ -245,6 +245,17 @@
       <button class="btn secondary" id="back" hidden>Vazgeç</button>
       <button class="btn secondary" id="forget" hidden>Bu telefondaki bilgileri sil</button>
     </div>
+    <div class="card" id="pushcard" hidden>
+      <div class="card-h"><h2>Akşam özeti bildirimi</h2><span class="meta" id="push-time"></span></div>
+      <p id="push-text">Her akşam günün cirosu, adedi ve en çok satan markası bu telefona bildirim olarak gelir.</p>
+      <button class="btn" id="push-on">Bildirimleri aç</button>
+      <div class="err" id="push-msg" role="status" style="color:var(--ink2)"></div>
+      <div id="push-code-box" hidden>
+        <p style="margin-top:8px">Kayıt GitHub'a otomatik bırakılamadı. Aşağıdaki kodu kopyalayıp bilgisayardaki <b>.env</b> dosyasında <b>PUSH_SUBSCRIPTIONS=</b> satırına yapıştırabilirsiniz:</p>
+        <textarea id="push-code" readonly rows="4" style="width:100%;margin-top:8px;font:16px ui-monospace,monospace;border-radius:10px;border:1px solid var(--axis);background:var(--surface2);color:var(--ink);padding:8px"></textarea>
+        <button class="btn secondary" id="push-copy" style="color:var(--accent-ink)">Kodu kopyala</button>
+      </div>
+    </div>
   </section>
 
   <!-- ===== Rapor ===== -->
@@ -391,6 +402,8 @@
     $('f-token').placeholder = c.token ? '(kayıtlı — değiştirmek için yeni token girin)' : 'github_pat_…';
     $('forget').hidden = !c.token;
     $('back').hidden = !(c.token && data);
+    $('pushcard').hidden = !c.token;
+    if (c.token) pushStatus();
     $('setup-err').textContent = msg || '';
     $('setup').hidden = false; $('app').hidden = true;
     scrollTo(0, 0);
@@ -415,6 +428,79 @@
     localStorage.removeItem(LS_CFG); localStorage.removeItem(LS_DATA); cfg = null; data = null; showSetup();
   };
   $('settings').onclick = () => showSetup();
+
+  // ---------- Akşam özeti bildirimi (Web Push; iPhone'da iOS 16.4+ ve ana ekrandan açılmış olmalı) ----------
+  const LS_PUSH = 'nm.push';
+  const PUSH_TITLE = 'Bildirim aboneliği';   // bilgisayardaki program bu başlıklı issue'ları okur
+  const b64ToBytes = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
+  const standalone = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  function pushSupport() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      return /iPhone|iPad/.test(navigator.userAgent) && !standalone()
+        ? 'Bildirimler için sayfayı ana ekrana ekleyip oradaki simgeden açın (iOS 16.4 veya üstü).'
+        : 'Bu tarayıcı bildirimleri desteklemiyor (iPhone\'da iOS 16.4 veya üstü gerekir).';
+    }
+    if (location.protocol !== 'https:') return 'Bildirimler yalnızca yayınlanan (https) sayfada çalışır.';
+    return '';
+  }
+  function pushStatus() {
+    $('push-time').textContent = '22:00';
+    const why = pushSupport();
+    const st = localStorage.getItem(LS_PUSH);
+    $('push-code-box').hidden = true;
+    if (why) { $('push-on').hidden = true; $('push-msg').textContent = why; return; }
+    $('push-on').hidden = false;
+    if (Notification.permission === 'denied') {
+      $('push-on').hidden = true;
+      $('push-msg').textContent = 'Bildirim izni kapalı. iPhone Ayarlar → Bildirimler → Satış bölümünden açabilirsiniz.';
+    } else if (st === 'registered' && Notification.permission === 'granted') {
+      $('push-on').textContent = 'Kaydı yenile';
+      $('push-msg').textContent = '✓ Bildirimler açık. Akşam özeti her gün bu telefona gelecek.';
+    } else {
+      $('push-on').textContent = 'Bildirimleri aç';
+      $('push-msg').textContent = '';
+    }
+  }
+  async function registerSubscription(sub) {
+    // Kaydı özel depoda bir issue olarak bırak (telefon token'ının "Issues: Read and write" yetkisi gerekir).
+    const body = `NebimMobil akşam özeti için bu telefonun bildirim kaydıdır. Silerseniz (Close issue) bu telefona bildirim gitmez.\n\nCihaz: ${navigator.userAgent.slice(0, 120)}\nTarih: ${new Date().toLocaleString('tr-TR')}\n\n\`\`\`json\n${JSON.stringify(sub)}\n\`\`\`\n`;
+    const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/issues`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: PUSH_TITLE, body }),
+    });
+    return r.ok ? '' : `GitHub ${r.status}`;
+  }
+  $('push-on').onclick = async () => {
+    const msg = $('push-msg');
+    try {
+      if (!data || !data.pushPublicKey) { msg.textContent = 'Bilgisayardaki program bildirim anahtarını henüz yüklemedi; birkaç dakika sonra yeniden deneyin.'; return; }
+      msg.textContent = 'İzin isteniyor…';
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { pushStatus(); if (perm !== 'denied') msg.textContent = 'İzin verilmedi.'; return; }
+      msg.textContent = 'Kaydediliyor…';
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (sub) await sub.unsubscribe();   // anahtar değişmiş olabilir: temiz kayıt
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(data.pushPublicKey) });
+      const json = sub.toJSON();
+      const err = await registerSubscription({ endpoint: json.endpoint, keys: json.keys });
+      if (err) {
+        localStorage.setItem(LS_PUSH, 'manual');
+        msg.textContent = `Telefon bildirime hazır ama kayıt GitHub'a bırakılamadı (${err}). Telefon token'ına "Issues: Read and write" yetkisi ekleyip "Bildirimleri aç"a yeniden basın ya da aşağıdaki kodu kullanın.`;
+        $('push-code').value = JSON.stringify([{ endpoint: json.endpoint, keys: json.keys }]);
+        $('push-code-box').hidden = false;
+        return;
+      }
+      localStorage.setItem(LS_PUSH, 'registered');
+      await reg.showNotification('Bildirimler açıldı', { body: 'Akşam özeti her gün saat 22:00 civarında bu telefona gelecek.', icon: 'icons/icon-192.png', tag: 'kurulum' });
+      pushStatus();
+    } catch (e) { msg.textContent = `Bildirim açılamadı: ${e.message}`; }
+  };
+  $('push-copy').onclick = async () => {
+    try { await navigator.clipboard.writeText($('push-code').value); $('push-copy').textContent = 'Kopyalandı ✓'; }
+    catch { $('push-code').select(); }
+  };
 
   // ---------- Veri ----------
   async function fetchData() {
