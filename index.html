@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mağaza Satış</title>
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Satış">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root {
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --ink3: #8a8a8a;
+    --grid: #e7e7e7; --axis: #c2c2c2; --line: #ececec;
+    --accent: #257de0; --accent-soft: #cce3fd; --general: #a8a8a8;
+    --up: #006c10; --down: #c62f30; --warn-bg: #fff4d6; --warn-ink: #6b4a00;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --ink3: #7a7a7a;
+      --grid: #303030; --axis: #474747; --line: #262626;
+      --accent: #338ced; --accent-soft: #0f2c52; --general: #5e5e5e;
+      --up: #53c556; --down: #eb6263; --warn-bg: #3a2c05; --warn-ink: #fbd56b;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--ink); }
+  body {
+    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-text-size-adjust: 100%; font-variant-numeric: tabular-nums;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  }
+  button, input { font: inherit; color: inherit; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 14px; }
+
+  header.top { position: sticky; top: 0; z-index: 5; background: var(--page); padding: 12px 0 8px; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .grow { flex: 1; min-width: 0; }
+  .store { font-weight: 650; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .updated { color: var(--ink2); font-size: 13px; }
+  .iconbtn { border: 0; background: var(--surface); border-radius: 50%; width: 38px; height: 38px;
+    display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 0 1px var(--line) inset; }
+  .iconbtn svg { width: 18px; height: 18px; stroke: var(--ink2); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .spin svg { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 10px;
+    background: var(--surface); padding: 4px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line) inset; }
+  .tabs button { border: 0; background: transparent; padding: 8px 0; border-radius: 9px; font-weight: 600; color: var(--ink2); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: #fff; }
+
+  .card { background: var(--surface); border-radius: var(--radius); padding: 14px; margin-top: 12px; box-shadow: 0 0 0 1px var(--line) inset; }
+  .card h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
+  .period { color: var(--ink2); font-size: 13px; }
+  .hero { font-size: 38px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; margin: 2px 0 2px; }
+  .hero small { font-size: 22px; font-weight: 600; color: var(--ink2); margin-left: 4px; }
+  .sub { color: var(--ink2); font-size: 13px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .tile { border-radius: 10px; background: var(--page); padding: 8px 8px; min-width: 0; }
+  .tile .k { font-size: 11px; color: var(--ink2); }
+  .tile .v { font-size: 17px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cmp { display: grid; gap: 4px; margin-top: 12px; font-size: 13px; }
+  .cmp div { display: flex; justify-content: space-between; gap: 8px; }
+  .cmp .lbl { color: var(--ink2); }
+  .d-up { color: var(--up); font-weight: 600; }
+  .d-down { color: var(--down); font-weight: 600; }
+  .d-flat { color: var(--ink2); }
+
+  .readout { min-height: 20px; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  .readout b { font-weight: 650; }
+  .chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  .chart text { font-size: 10px; fill: var(--ink2); }
+  details { margin-top: 8px; font-size: 13px; }
+  summary { color: var(--ink2); cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  th, td { text-align: right; padding: 4px 2px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--ink2); font-weight: 500; }
+
+  .list { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+  .item .name { flex: 1; }
+  .item .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .item .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .val { white-space: nowrap; font-weight: 600; }
+  .item .meta { display: flex; justify-content: space-between; color: var(--ink2); font-size: 12px; margin-top: 1px; }
+  .bar { height: 6px; background: var(--page); border-radius: 3px; margin-top: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .item.general .bar i { background: var(--general); }
+  .tag { display: inline-block; font-size: 11px; color: var(--ink2); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; margin-left: 6px; vertical-align: 1px; }
+  .muted { color: var(--ink2); }
+  .empty { color: var(--ink2); font-size: 14px; padding: 6px 0; }
+  .more { border: 0; background: none; color: var(--accent); padding: 8px 0 0; cursor: pointer; font-weight: 600; }
+
+  .recent { display: grid; gap: 0; }
+  .recent .r { display: grid; grid-template-columns: 70px 1fr auto; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .recent .r:last-child { border-bottom: 0; }
+  .recent .when { color: var(--ink2); font-size: 12px; }
+  .recent .what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .banner { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-ink); font-size: 13px; }
+  .banner.show { display: block; }
+
+  /* Ayarlar */
+  .setup label { display: block; font-size: 13px; color: var(--ink2); margin: 12px 0 4px; }
+  .setup input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--axis); background: var(--page); }
+  .setup .btn { margin-top: 16px; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 650; cursor: pointer; }
+  .setup .btn.secondary { background: transparent; color: var(--down); box-shadow: 0 0 0 1px var(--line) inset; }
+  .setup p { font-size: 13px; color: var(--ink2); }
+  .err { color: var(--down); font-size: 13px; margin-top: 10px; min-height: 18px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Ayarlar ===== -->
+  <section id="setup" class="setup" hidden>
+    <div class="card">
+      <h2>Bağlantı ayarları</h2>
+      <p>Bilgiler yalnızca bu telefonda saklanır. Buraya <b>yalnızca okuma</b> yetkili (Contents: Read-only) ayrı bir token girin; bilgisayardaki yazma token'ını kullanmayın.</p>
+      <label for="f-owner">GitHub kullanıcı / kuruluş adı</label>
+      <input id="f-owner" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="f-repo">Depo</label>
+      <input id="f-repo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="nebim-mobil">
+      <label for="f-branch">Dal</label>
+      <input id="f-branch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="main">
+      <label for="f-token">Token (salt okunur)</label>
+      <input id="f-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+      <button class="btn" id="save">Kaydet ve bağlan</button>
+      <div class="err" id="setup-err" role="alert"></div>
+      <button class="btn secondary" id="forget" hidden>Bu telefondaki bilgileri sil</button>
+    </div>
+  </section>
+
+  <!-- ===== Rapor ===== -->
+  <section id="app" hidden>
+    <header class="top">
+      <div class="row">
+        <div class="grow">
+          <div class="store" id="store">Mağaza</div>
+          <div class="updated" id="updated">—</div>
+        </div>
+        <button class="iconbtn" id="refresh" aria-label="Yenile">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button class="iconbtn" id="settings" aria-label="Ayarlar">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-p="today" aria-selected="true">Bugün</button>
+        <button role="tab" data-p="week" aria-selected="false">Hafta</button>
+        <button role="tab" data-p="month" aria-selected="false">Ay</button>
+        <button role="tab" data-p="year" aria-selected="false">Yıl</button>
+      </div>
+      <div class="banner" id="banner" role="status"></div>
+    </header>
+
+    <div class="card">
+      <div class="period" id="p-range"></div>
+      <div class="hero" id="p-gross">—</div>
+      <div class="sub" id="p-net"></div>
+      <div class="tiles">
+        <div class="tile"><div class="k">Adet</div><div class="v" id="t-qty">—</div></div>
+        <div class="tile"><div class="k">Fiş</div><div class="v" id="t-rc">—</div></div>
+        <div class="tile"><div class="k">Ort. sepet</div><div class="v" id="t-avg">—</div></div>
+        <div class="tile"><div class="k">İade</div><div class="v" id="t-ret">—</div></div>
+      </div>
+      <div class="cmp" id="p-cmp"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="c-title">Saatlik satış</h2>
+      <div class="readout" id="c-readout" aria-live="polite"></div>
+      <div class="chart" id="chart"></div>
+      <details><summary>Tablo olarak göster</summary><div id="c-table"></div></details>
+    </div>
+
+    <div class="card">
+      <h2>Satış türü</h2>
+      <div class="list" id="groups"></div>
+    </div>
+
+    <div class="card">
+      <h2>Markalar</h2>
+      <div class="list" id="brands"></div>
+    </div>
+
+    <div class="card">
+      <h2>Ürünler</h2>
+      <div class="list" id="products"></div>
+      <button class="more" id="products-more" hidden>Tümünü göster</button>
+    </div>
+
+    <div class="card">
+      <h2>Ödeme şekli</h2>
+      <div class="list" id="process"></div>
+    </div>
+
+    <div class="card">
+      <h2>Son satışlar</h2>
+      <div class="recent" id="recent"></div>
+    </div>
+
+    <p class="sub" style="text-align:center;margin-top:16px">Tutarlar KDV dahil, iadeler düşülmüş. Kaynak: Nebim V3.</p>
+  </section>
+</div>
+
+<script>
+'use strict';
+(() => {
+  const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab';
+  const AUTO_REFRESH_MS = 2 * 60 * 1000;
+  const STALE_MIN = 45;
+
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, attrs = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v);
+    }
+    for (const k of kids) if (k != null) e.append(k);
+    return e;
+  };
+
+  const nf0 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
+  const nf2 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nfc = new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumFractionDigits: 1 });
+  const tl = (n) => `${nf0.format(Math.round(n || 0))} ₺`;
+  const tl2 = (n) => `${nf2.format(n || 0)} ₺`;
+  const qty = (n) => nf0.format(Math.round((n || 0) * 100) / 100);
+  const DOW = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+  const MON = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+  const MON_LONG = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  const pd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const dShort = (s) => { const d = pd(s); return `${d.getDate()} ${MON[d.getMonth()]}`; };
+  const dLong = (s) => { const d = pd(s); return `${d.getDate()} ${MON_LONG[d.getMonth()]} ${d.getFullYear()} ${DOW[d.getDay()]}`; };
+
+  let cfg = null, data = null, tab = localStorage.getItem(LS_TAB) || 'today', etag = null, loading = false;
+  let showAllProducts = false;
+
+  // ---------- Ayarlar ----------
+  function loadCfg() { try { return JSON.parse(localStorage.getItem(LS_CFG)); } catch { return null; } }
+  function showSetup(msg) {
+    const c = cfg || {};
+    $('f-owner').value = c.owner || ''; $('f-repo').value = c.repo || 'nebim-mobil';
+    $('f-branch').value = c.branch || 'main'; $('f-token').value = '';
+    $('f-token').placeholder = c.token ? '(kayıtlı — değiştirmek için yeni token girin)' : 'github_pat_…';
+    $('forget').hidden = !c.token;
+    $('setup-err').textContent = msg || '';
+    $('setup').hidden = false; $('app').hidden = true;
+  }
+  $('save').onclick = async () => {
+    const next = {
+      owner: $('f-owner').value.trim(), repo: $('f-repo').value.trim() || 'nebim-mobil',
+      branch: $('f-branch').value.trim() || 'main', token: $('f-token').value.trim() || (cfg && cfg.token) || '',
+    };
+    if (!next.owner || !next.token) { $('setup-err').textContent = 'Kullanıcı adı ve token gerekli.'; return; }
+    $('setup-err').textContent = 'Bağlanılıyor…';
+    const prev = cfg; cfg = next; etag = null;
+    try {
+      await refresh(true);
+      localStorage.setItem(LS_CFG, JSON.stringify(cfg));
+      $('setup').hidden = true; $('app').hidden = false;
+    } catch (e) { cfg = prev; $('setup-err').textContent = e.message; }
+  };
+  $('forget').onclick = () => {
+    if (!confirm('Token ve kayıtlı rapor bu telefondan silinsin mi?')) return;
+    localStorage.removeItem(LS_CFG); localStorage.removeItem(LS_DATA); cfg = null; data = null; showSetup();
+  };
+  $('settings').onclick = () => showSetup();
+
+  // ---------- Veri ----------
+  async function fetchData() {
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('local');
+    if (local) { const r = await fetch('/data.json', { cache: 'no-store' }); return r.json(); }
+    const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/data.json?ref=${encodeURIComponent(cfg.branch)}`;
+    const headers = { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28' };
+    if (etag && data) headers['If-None-Match'] = etag;
+    const r = await fetch(url, { headers, cache: 'no-store' });
+    if (r.status === 304) return null;
+    if (r.status === 401) throw new Error('Token geçersiz veya süresi dolmuş.');
+    if (r.status === 403) throw new Error('Token bu depoyu okuma yetkisine sahip değil (veya istek sınırı aşıldı).');
+    if (r.status === 404) throw new Error('Depo ya da data.json bulunamadı. Kullanıcı adı, depo ve dalı kontrol edin; bilgisayardaki program henüz ilk yüklemeyi yapmamış olabilir.');
+    if (!r.ok) throw new Error(`GitHub hatası: ${r.status}`);
+    etag = r.headers.get('ETag');
+    return r.json();
+  }
+
+  async function refresh(throwErr) {
+    if (loading) return; loading = true; $('refresh').classList.add('spin');
+    try {
+      const d = await fetchData();
+      if (d) { data = d; localStorage.setItem(LS_DATA, JSON.stringify(d)); render(); }
+      else updateStamp();
+      setBanner('');
+    } catch (e) {
+      if (throwErr) throw e;
+      setBanner(navigator.onLine === false ? 'Çevrimdışı — son kaydedilen veri gösteriliyor.' : `⚠ ${e.message}`);
+    } finally { loading = false; $('refresh').classList.remove('spin'); }
+  }
+  $('refresh').onclick = () => refresh();
+
+  let errorMsg = '';
+  function setBanner(msg) { errorMsg = msg || ''; renderBanner(); }
+  function renderBanner() {
+    let m = errorMsg;
+    if (!m && data) {
+      const ageMin = (Date.now() - Date.parse(data.generatedAt)) / 60000;
+      if (ageMin > STALE_MIN) m = `⚠ Veri ${ageText(ageMin)} önce güncellendi. Mağaza bilgisayarı kapalı ya da internete bağlı olmayabilir.`;
+    }
+    $('banner').textContent = m; $('banner').classList.toggle('show', !!m);
+  }
+  function ageText(min) {
+    if (min < 1) return 'az';
+    if (min < 60) return `${Math.round(min)} dk`;
+    if (min < 60 * 24) return `${Math.round(min / 60)} saat`;
+    return `${Math.round(min / 1440)} gün`;
+  }
+  function updateStamp() {
+    if (!data) return;
+    const g = new Date(data.generatedAt);
+    const age = (Date.now() - g) / 60000;
+    $('updated').textContent = `Son güncelleme ${g.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` +
+      (age >= 1 ? ` · ${ageText(age)} önce` : ' · şimdi');
+    renderBanner();
+  }
+
+  // ---------- Çizim ----------
+  document.querySelectorAll('.tabs button').forEach((b) => {
+    b.onclick = () => { tab = b.dataset.p; localStorage.setItem(LS_TAB, tab); showAllProducts = false; render(); };
+  });
+
+  function delta(cur, base) {
+    if (!base) return el('span', { class: 'd-flat', text: cur ? 'yeni' : '—' });
+    const p = ((cur - base) / Math.abs(base)) * 100;
+    if (Math.abs(p) < 0.5) return el('span', { class: 'd-flat', text: '● %0' });
+    return el('span', { class: p > 0 ? 'd-up' : 'd-down', text: `${p > 0 ? '▲' : '▼'} %${nf0.format(Math.abs(p))}` });
+  }
+
+  function render() {
+    if (!data) return;
+    document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.p === tab)));
+    $('store').textContent = data.store && data.store.name ? data.store.name : 'Mağaza';
+    updateStamp();
+    const P = data.periods[tab], T = P.totals;
+
+    $('p-range').textContent = P.from === P.to ? `${P.label} · ${dLong(P.from)}` : `${P.label} · ${dShort(P.from)} – ${dShort(P.to)}`;
+    $('p-gross').replaceChildren(document.createTextNode(nf0.format(Math.round(T.gross))), el('small', { text: '₺' }));
+    $('p-net').textContent = `KDV hariç ${tl(T.net)}`;
+    $('t-qty').textContent = qty(T.qty);
+    $('t-rc').textContent = nf0.format(T.receipts);
+    $('t-avg').textContent = T.receipts ? tl(T.avgBasket) : '—';
+    $('t-ret').textContent = T.returnsAmount ? tl(T.returnsAmount) : '—';
+
+    const cmp = $('p-cmp'); cmp.replaceChildren();
+    for (const c of [P.prev, P.lastYear]) {
+      if (!c) continue;
+      // Bugün için: o günün aynı saate kadarki satışıyla karşılaştır, tüm gününü yanında göster.
+      const u = c.untilNow;
+      const text = u
+        ? `${c.label}, saat ${u.asOf}'a kadar: ${tl(u.gross)} (tüm gün ${tl(c.totals.gross)})`
+        : `${c.label}: ${tl(c.totals.gross)}`;
+      cmp.append(el('div', {}, el('span', { class: 'lbl', text }), delta(T.gross, u ? u.gross : c.totals.gross)));
+    }
+
+    renderChart(P);
+    renderList($('groups'), P.groups, { empty: 'Bu dönemde satış yok.' });
+    renderList($('brands'), P.brands, { empty: 'Bu dönemde satış yok.' });
+    const prods = showAllProducts ? P.products : P.products.slice(0, 8);
+    renderList($('products'), prods, { empty: 'Bu dönemde satış yok.', product: true });
+    $('products-more').hidden = showAllProducts || P.products.length <= 8;
+    renderList($('process'), P.byProcess, { empty: 'Bu dönemde satış yok.' });
+    renderRecent();
+  }
+  $('products-more').onclick = () => { showAllProducts = true; render(); };
+
+  function renderList(box, items, opt) {
+    box.replaceChildren();
+    const list = (items || []).filter((x) => x.gross !== 0 || x.qty !== 0);
+    if (!list.length) { box.append(el('div', { class: 'empty', text: opt.empty })); return; }
+    const max = Math.max(...list.map((x) => Math.abs(x.gross)), 1);
+    for (const x of list) {
+      const name = el('div', { class: 'name' }, document.createTextNode(x.name));
+      if (x.general && !opt.product) name.append(el('span', { class: 'tag', text: 'kodsuz' }));
+      const meta = opt.product
+        ? `${x.brand ? x.brand + ' · ' : ''}${qty(x.qty)} adet`
+        : `${qty(x.qty)} adet`;
+      box.append(el('div', { class: 'item' + (x.general ? ' general' : '') },
+        el('div', { class: 'top' }, name, el('div', { class: 'val', text: tl(x.gross) })),
+        el('div', { class: 'meta' }, el('span', { text: meta }), el('span', { text: `%${nf0.format(x.share || 0)}` })),
+        el('div', { class: 'bar' }, (() => { const i = el('i'); i.style.width = `${Math.max(0, (x.gross / max) * 100)}%`; return i; })())));
+    }
+  }
+
+  function renderRecent() {
+    const box = $('recent'); box.replaceChildren();
+    if (!data.recent || !data.recent.length) { box.append(el('div', { class: 'empty', text: 'Kayıt yok.' })); return; }
+    for (const r of data.recent) {
+      const when = r.date === data.today ? r.time : `${dShort(r.date)} ${r.time}`;
+      const what = (r.item || 'Satış') + (r.lines > 1 ? ` +${r.lines - 1}` : '');
+      box.append(el('div', { class: 'r' },
+        el('div', { class: 'when', text: when }),
+        el('div', { class: 'what' }, document.createTextNode(what), r.isReturn ? el('span', { class: 'tag', text: 'iade' }) : null),
+        el('div', { class: 'val', text: tl(r.gross) })));
+    }
+  }
+
+  // ---------- Grafik (tek seri, SVG) ----------
+  function chartSeries(P) {
+    if (tab === 'today') {
+      const hrs = data.hourly;
+      let a = hrs.findIndex((h) => h.gross || h.prevGross), b = 23 - [...hrs].reverse().findIndex((h) => h.gross || h.prevGross);
+      if (a < 0) { a = 9; b = 21; }
+      a = Math.min(a, 9); b = Math.max(b, 21);
+      return { title: 'Saatlik satış', items: hrs.slice(a, b + 1).map((h) => ({
+        key: `${String(h.hour).padStart(2, '0')}`, label: `${String(h.hour).padStart(2, '0')}:00–${String(h.hour + 1).padStart(2, '0')}:00`,
+        value: h.gross, qty: h.qty, receipts: h.receipts })), every: 3, defaultLast: true };
+    }
+    if (tab === 'year') {
+      const year = data.today.slice(0, 4);
+      return { title: 'Aylık satış', items: data.monthly.filter((m) => m.month.startsWith(year)).map((m) => ({
+        key: MON[Number(m.month.slice(5)) - 1], label: `${MON_LONG[Number(m.month.slice(5)) - 1]} ${year}`,
+        value: m.gross, qty: m.qty, receipts: m.receipts })), every: 1 };
+    }
+    const days = data.daily.filter((d) => d.date >= P.from && d.date <= P.to);
+    if (tab === 'week') {
+      const mon = pd(P.from), out = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+        const s = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const x = days.find((y) => y.date === s);
+        out.push({ key: DOW[d.getDay()], label: dLong(s), value: x ? x.gross : 0, qty: x ? x.qty : 0, receipts: x ? x.receipts : 0, future: s > data.today });
+      }
+      return { title: 'Günlük satış', items: out, every: 1 };
+    }
+    return { title: 'Günlük satış', items: days.map((d) => ({ key: String(pd(d.date).getDate()), label: dLong(d.date),
+      value: d.gross, qty: d.qty, receipts: d.receipts })), every: 5 };
+  }
+
+  let selected = null;
+  function renderChart(P) {
+    const S = chartSeries(P);
+    $('c-title').textContent = S.title;
+    const items = S.items, box = $('chart');
+    const W = Math.max(280, Math.round(box.clientWidth || 320)), H = 170;
+    const padL = 34, padR = 4, padT = 8, padB = 20;
+    const iw = W - padL - padR, ih = H - padT - padB;
+    const vals = items.map((x) => x.value);
+    const maxV = Math.max(0, ...vals), minV = Math.min(0, ...vals);
+    const nice = (v) => { if (v <= 0) return 0; const p = Math.pow(10, Math.floor(Math.log10(v))); return Math.ceil(v / p * 2) / 2 * p; };
+    const top = nice(maxV) || 1, bot = minV < 0 ? -nice(-minV) : 0;
+    const y = (v) => padT + ((top - v) / (top - bot)) * ih;
+    const band = iw / Math.max(items.length, 1);
+    const bw = Math.max(2, Math.min(28, band - 2));
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `${S.title} grafiği`);
+    const mk = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
+
+    for (const g of [top, top / 2].concat(bot < 0 ? [bot] : [])) {
+      svg.append(mk('line', { x1: padL, x2: W - padR, y1: y(g), y2: y(g), stroke: 'var(--grid)', 'stroke-width': 1 }));
+      const t = mk('text', { x: padL - 6, y: y(g) + 3, 'text-anchor': 'end' }); t.textContent = nfc.format(g); svg.append(t);
+    }
+    svg.append(mk('line', { x1: padL, x2: W - padR, y1: y(0), y2: y(0), stroke: 'var(--axis)', 'stroke-width': 1 }));
+
+    const bars = [];
+    items.forEach((it, i) => {
+      const cx = padL + band * i + band / 2, x0 = cx - bw / 2;
+      if (it.value !== 0) {
+        const y0 = y(0), y1 = y(it.value), h = Math.abs(y1 - y0), r = Math.min(4, bw / 2, h);
+        const up = it.value > 0, yt = up ? y1 : y0 + h;
+        // Uç köşeleri 4px yuvarlak, taban tarafı düz.
+        const d = up
+          ? `M${x0},${y0} V${yt + r} Q${x0},${yt} ${x0 + r},${yt} H${x0 + bw - r} Q${x0 + bw},${yt} ${x0 + bw},${yt + r} V${y0} Z`
+          : `M${x0},${y0} V${yt - r} Q${x0},${yt} ${x0 + r},${yt} H${x0 + bw - r} Q${x0 + bw},${yt} ${x0 + bw},${yt - r} V${y0} Z`;
+        const p = mk('path', { d, fill: 'var(--accent)' });
+        bars[i] = p; svg.append(p);
+      }
+      if (i % S.every === 0 || items.length <= 8) {
+        const t = mk('text', { x: cx, y: H - 6, 'text-anchor': 'middle' }); t.textContent = it.key;
+        if (it.future) t.setAttribute('opacity', '0.5');
+        svg.append(t);
+      }
+    });
+
+    // Dokunma hedefleri: her bandın tamamı
+    const hit = mk('rect', { x: padL, y: 0, width: iw, height: H, fill: 'transparent' });
+    svg.append(hit);
+    const pick = (ev) => {
+      const r = svg.getBoundingClientRect();
+      const px = ((ev.clientX - r.left) / r.width) * W;
+      const i = Math.max(0, Math.min(items.length - 1, Math.floor((px - padL) / band)));
+      select(i);
+    };
+    svg.addEventListener('pointerdown', pick);
+    svg.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse' || ev.buttons) pick(ev); });
+
+    function select(i) {
+      selected = i;
+      bars.forEach((b, j) => b && b.setAttribute('opacity', j === i ? '1' : '0.45'));
+      const it = items[i];
+      if (!it) { $('c-readout').textContent = ''; return; }
+      $('c-readout').replaceChildren(el('span', { text: `${it.label} · ` }), el('b', { text: tl(it.value) }),
+        el('span', { class: 'muted', text: ` · ${qty(it.qty)} adet · ${it.receipts} fiş` }));
+    }
+    box.replaceChildren(svg);
+
+    const total = vals.reduce((s, v) => s + v, 0);
+    let peak = -1; vals.forEach((v, i) => { if (v > 0 && (peak < 0 || v > vals[peak])) peak = i; });
+    $('c-readout').replaceChildren(
+      total ? el('span', { class: 'muted', text: `En yüksek: ${items[peak] ? items[peak].label + ' · ' + tl(vals[peak]) : '—'} — ayrıntı için çubuğa dokunun` })
+            : el('span', { class: 'muted', text: 'Bu dönemde satış yok.' }));
+
+    // Tablo görünümü
+    const tb = el('tbody');
+    for (const it of items) tb.append(el('tr', {}, el('td', { text: it.label }), el('td', { text: tl(it.value) }),
+      el('td', { text: qty(it.qty) }), el('td', { text: String(it.receipts) })));
+    $('c-table').replaceChildren(el('table', {},
+      el('thead', {}, el('tr', {}, el('th', { text: '' }), el('th', { text: 'Ciro' }), el('th', { text: 'Adet' }), el('th', { text: 'Fiş' }))), tb));
+  }
+
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => data && renderChart(data.periods[tab]), 150); });
+
+  // ---------- Başlangıç ----------
+  cfg = loadCfg();
+  try { data = JSON.parse(localStorage.getItem(LS_DATA)); } catch { data = null; }
+  const localTest = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('local');
+  if (!cfg && !localTest) showSetup();
+  else {
+    $('app').hidden = false;
+    if (data) render();
+    refresh();
+  }
+  setInterval(() => { if (document.visibilityState === 'visible' && !$('app').hidden) refresh(); else updateStamp(); }, AUTO_REFRESH_MS);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('app').hidden) refresh(); });
+  setInterval(updateStamp, 30000);
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
