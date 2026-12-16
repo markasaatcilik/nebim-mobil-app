@@ -69,9 +69,9 @@
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* Kayan seçim göstergeli sekmeler */
-  .tabs { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 12px;
+  .tabs { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 12px;
     background: var(--line); background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 3px; border-radius: 12px; }
-  .tabs .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 4); border-radius: 9px;
+  .tabs .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 5); border-radius: 9px;
     background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.12); transition: transform .28s cubic-bezier(.3,.7,.2,1); }
   .tabs button { position: relative; z-index: 1; border: 0; background: transparent; padding: 9px 0; min-height: 38px; border-radius: 9px;
     font-weight: 600; font-size: 14px; color: var(--ink2); cursor: pointer; user-select: none; -webkit-user-select: none; transition: color .2s; }
@@ -109,12 +109,12 @@
   .chip .cd.flat { background: rgba(255,255,255,.25); color: #fff; }
 
   /* Göstergeler */
-  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
   .kpi { background: var(--surface); border-radius: 16px; padding: 10px 10px 9px; min-width: 0; box-shadow: var(--shadow); }
   @media (prefers-color-scheme: dark) { .kpi { box-shadow: 0 0 0 1px var(--line) inset; } }
   .kpi .k { font-size: 11.5px; color: var(--ink3); font-weight: 600; }
-  .kpi .v { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-  @media (max-width: 359px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero .big { font-size: 36px; } }
+  .kpi .v { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  @media (max-width: 359px) { .hero .big { font-size: 36px; } }
 
   /* Grafik */
   .readout { min-height: 20px; font-size: 13px; color: var(--ink2); margin: -4px 0 6px; }
@@ -164,6 +164,21 @@
   .legend .ln { flex: 1; min-width: 0; }
   .legend .lv { font-weight: 700; white-space: nowrap; }
   .legend .lp { color: var(--ink3); font-size: 12px; width: 40px; text-align: right; }
+  /* Tarih seçimi */
+  .range { margin-top: 12px; }
+  .range .dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .range label { display: block; font-size: 12px; font-weight: 600; color: var(--ink3); margin-bottom: 5px; }
+  .range input[type="date"] { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid var(--axis); background: var(--surface2); font-size: 16px; color: var(--ink); -webkit-appearance: none; appearance: none; }
+  .range input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+  .quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .quick button { border: 0; background: var(--accent-soft); color: var(--accent-ink); font-weight: 650; font-size: 13px;
+    padding: 9px 2px; border-radius: 999px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .loading { opacity: .55; transition: opacity .2s; }
+  .rc-lines { margin: 6px 0 0 48px; display: grid; gap: 4px; font-size: 12.5px; color: var(--ink2); }
+  .rc-lines div { display: flex; justify-content: space-between; gap: 8px; }
+  .rc-lines span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recent .r.open { border-bottom-color: transparent; }
   .subh { font-size: 13px; font-weight: 650; color: var(--ink2); margin: 0 0 10px; }
   .subh.gap { margin-top: 20px; }
 
@@ -254,11 +269,25 @@
         <button role="tab" data-p="week" aria-selected="false">Hafta</button>
         <button role="tab" data-p="month" aria-selected="false">Ay</button>
         <button role="tab" data-p="year" aria-selected="false">Yıl</button>
+        <button role="tab" data-p="range" aria-selected="false">Tarih</button>
       </div>
       <div class="banner" id="banner" role="status"></div>
     </header>
 
     <div id="content">
+      <div class="card range" id="rangecard" hidden>
+        <div class="dates">
+          <div><label for="r-from">Başlangıç</label><input type="date" id="r-from"></div>
+          <div><label for="r-to">Bitiş</label><input type="date" id="r-to"></div>
+        </div>
+        <div class="quick">
+          <button data-q="yesterday">Dün</button>
+          <button data-q="7" aria-label="Son 7 gün">7 gün</button>
+          <button data-q="30" aria-label="Son 30 gün">30 gün</button>
+          <button data-q="lastmonth">Geçen ay</button>
+        </div>
+      </div>
+
       <div class="hero">
         <div class="period" id="p-range"></div>
         <div class="big" id="p-gross">—</div>
@@ -310,8 +339,9 @@
       </div>
 
       <div class="card">
-        <div class="card-h"><h2>Son satışlar</h2></div>
+        <div class="card-h"><h2 id="recent-title">Son satışlar</h2><span class="meta" id="recent-meta"></span></div>
         <div class="recent" id="recent"></div>
+        <button class="more" id="recent-more" hidden>Daha fazla fiş göster</button>
       </div>
 
       <p class="foot">Tutarlar KDV dahil, iadeler düşülmüş · Kaynak: Nebim V3<br>Yenilemek için aşağı çekin</p>
@@ -325,7 +355,7 @@
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
-  const TABS = ['today', 'week', 'month', 'year'];
+  const TABS = ['today', 'week', 'month', 'year', 'range'];
 
   const $ = (id) => document.getElementById(id);
   const el = (tag, attrs = {}, ...kids) => {
@@ -403,6 +433,20 @@
     return r.json();
   }
 
+  // Geçmiş ay dosyası (history/YYYY-MM.json) — aynı özel depodan, aynı token ile okunur. Yoksa null.
+  async function fetchFile(filePath) {
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('local');
+    if (local) { const r = await fetch('/' + filePath, { cache: 'no-store' }); return r.status === 404 ? null : r.json(); }
+    const p = filePath.split('/').map(encodeURIComponent).join('/');
+    const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${p}?ref=${encodeURIComponent(cfg.branch)}`;
+    const r = await fetch(url, { headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28' }, cache: 'no-store' });
+    if (r.status === 404) return null;
+    if (r.status === 401) throw new Error('Token geçersiz veya süresi dolmuş.');
+    if (r.status === 403) throw new Error('Token bu depoyu okuma yetkisine sahip değil (veya istek sınırı aşıldı).');
+    if (!r.ok) throw new Error(`GitHub hatası: ${r.status}`);
+    return r.json();
+  }
+
   let loadingPromise = null;
   async function refresh(throwErr) {
     if (loading) return loadingPromise;
@@ -415,6 +459,7 @@
       const d = await fetchData();
       if (d) { data = d; localStorage.setItem(LS_DATA, JSON.stringify(d)); render(); }
       else updateStamp();
+      if (tab === 'range') await loadRange(true);   // içinde bulunulan ayı da tazele
       setBanner('');
     } catch (e) {
       if (throwErr) throw e;
@@ -518,6 +563,137 @@
     return el('span', { class: 'cd', text: `${p > 0 ? '▲' : '▼'} %${nf0.format(Math.abs(p))}` });
   }
 
+  // ---------- Tarih aralığı (Tarih sekmesi) ----------
+  // Hesap kuralları sunucudaki programla aynıdır: tutarlar KDV dahil, iade satırları Nebim'de zaten eksi.
+  const LS_RANGE = 'nm.range';
+  const GENERAL = 'Genel / Hizmet';
+  const PROCESS = { R: 'Peşin satış', RI: 'Taksitli satış' };
+  const monthCache = new Map();
+  let rangeP = null, rangeReq = 0, receiptLimit = 30;
+  const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const ymdL = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addD = (s, n) => { const d = pd(s); return ymdL(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); };
+
+  function initRange() {
+    const today = data ? data.today : ymdL(new Date());
+    let r = null; try { r = JSON.parse(localStorage.getItem(LS_RANGE)); } catch { r = null; }
+    const y = addD(today, -1);
+    $('r-from').value = (r && r.from) || y; $('r-to').value = (r && r.to) || y;
+    $('r-from').max = $('r-to').max = today;
+    const first = data && data.historyMonths && data.historyMonths[0];
+    if (first) $('r-from').min = $('r-to').min = `${first}-01`;
+  }
+  $('r-from').addEventListener('change', () => loadRange());
+  $('r-to').addEventListener('change', () => loadRange());
+  document.querySelectorAll('.quick button').forEach((b) => {
+    b.onclick = () => {
+      const today = data.today, q = b.dataset.q;
+      let a, z;
+      if (q === 'yesterday') { a = z = addD(today, -1); }
+      else if (q === 'lastmonth') { const d = pd(today); a = ymdL(new Date(d.getFullYear(), d.getMonth() - 1, 1)); z = ymdL(new Date(d.getFullYear(), d.getMonth(), 0)); }
+      else { a = addD(today, -(Number(q) - 1)); z = today; }
+      $('r-from').value = a; $('r-to').value = z; loadRange();
+    };
+  });
+
+  function monthsBetween(a, b) {
+    const out = []; let d = new Date(pd(a).getFullYear(), pd(a).getMonth(), 1); const end = pd(b);
+    while (d <= end) { out.push(ymdL(d).slice(0, 7)); d = new Date(d.getFullYear(), d.getMonth() + 1, 1); }
+    const have = data && data.historyMonths ? new Set(data.historyMonths) : null;
+    return have ? out.filter((m) => have.has(m)) : out;
+  }
+  async function loadMonth(m, force) {
+    if (!force && monthCache.has(m)) return monthCache.get(m);
+    const f = (await fetchFile(`history/${m}.json`)) || { items: {}, receipts: [] };
+    monthCache.set(m, f);
+    return f;
+  }
+  async function loadRange(refreshCurrent) {
+    if (!data) return;
+    let a = $('r-from').value, b = $('r-to').value;
+    if (!a || !b) return;
+    if (a > b) { [a, b] = [b, a]; $('r-from').value = a; $('r-to').value = b; }
+    localStorage.setItem(LS_RANGE, JSON.stringify({ from: a, to: b }));
+    const req = ++rangeReq;
+    $('content').classList.add('loading');
+    try {
+      const cur = data.today.slice(0, 7), months = monthsBetween(a, b), files = [];
+      for (let i = 0; i < months.length; i += 6) {   // en fazla 6 istek aynı anda
+        files.push(...await Promise.all(months.slice(i, i + 6).map((m) => loadMonth(m, refreshCurrent && m === cur))));
+      }
+      if (req !== rangeReq) return;
+      rangeP = aggregate(files, a, b);
+      receiptLimit = 30;
+      if (!errorMsg.startsWith('⚠')) setBanner('');
+    } catch (e) {
+      if (req === rangeReq) setBanner(`⚠ ${e.message}`);
+    } finally {
+      if (req === rangeReq) $('content').classList.remove('loading');
+    }
+    if (req === rangeReq && tab === 'range') render();
+  }
+
+  function groupBy(rows, keyFn, extra) {
+    const m = new Map();
+    for (const x of rows) {
+      const k = keyFn(x);
+      const g = m.get(k) || { ...extra(x), gross: 0, qty: 0 };
+      g.gross += x.gross; g.qty += x.qty; m.set(k, g);
+    }
+    return [...m.values()].map((g) => ({ ...g, gross: r2(g.gross), qty: r2(g.qty) })).sort((p, q) => q.gross - p.gross);
+  }
+  function withShare(list, total, top) {
+    const head = list.slice(0, top), rest = list.slice(top);
+    if (rest.length) head.push({ name: `Diğer (${rest.length})`, other: true,
+      gross: r2(rest.reduce((s, x) => s + x.gross, 0)), qty: r2(rest.reduce((s, x) => s + x.qty, 0)) });
+    return head.map((x) => ({ ...x, share: total ? r2((x.gross / total) * 100) : 0 }));
+  }
+
+  function aggregate(files, a, b) {
+    const lines = [], receipts = [];
+    for (const f of files) {
+      for (const [no, d, t, p, r, ls] of f.receipts) {
+        if (d < a || d > b) continue;
+        const rl = [];
+        for (const [key, q, g, n] of ls) {
+          const it = f.items[key] || [0, key, key, '', '', ''];
+          const x = { d, t, p, r, it: it[0], ic: it[1], name: it[2], brand: it[3], cat: it[4], gender: it[5], qty: q, gross: g, net: n };
+          lines.push(x); rl.push(x);
+        }
+        receipts.push({ no, d, t, p, r, lines: rl, gross: r2(rl.reduce((s, x) => s + x.gross, 0)) });
+      }
+    }
+    const T = { gross: 0, net: 0, qty: 0, returnsAmount: 0, returnsQty: 0, receipts: 0, returnReceipts: 0 };
+    for (const x of lines) { T.gross += x.gross; T.net += x.net; T.qty += x.qty; if (x.r) { T.returnsAmount -= x.gross; T.returnsQty -= x.qty; } }
+    for (const rc of receipts) { if (rc.r) T.returnReceipts++; else T.receipts++; }
+    T.avgBasket = T.receipts ? T.gross / T.receipts : 0;
+    for (const k of Object.keys(T)) T[k] = r2(T[k]);
+
+    const bName = (x) => (x.it === 1 ? (x.brand || '(Markasız ürün)') : GENERAL);
+    const brands = groupBy(lines, bName, (x) => ({ name: bName(x), general: x.it !== 1 }));
+    const products = groupBy(lines, (x) => `${x.it}|${x.ic}`, (x) => ({ code: x.ic, name: x.name || x.ic, brand: x.it === 1 ? (x.brand || '') : GENERAL, general: x.it !== 1 }));
+    const gName = (x) => (x.it === 1 ? 'Kodlu ürünler' : (x.name || x.ic));
+    const groups = groupBy(lines, gName, (x) => ({ name: gName(x), general: x.it !== 1 }));
+    const byProcess = groupBy(lines, (x) => x.p, (x) => ({ code: x.p, name: PROCESS[x.p] || x.p }));
+    const cName = (x) => (x.it === 1 ? (x.cat || '(Kategorisiz)') : GENERAL);
+    const categories = groupBy(lines, cName, (x) => ({ name: cName(x), general: x.it !== 1 }));
+    const genName = (x) => x.gender || '(Belirtilmemiş)';
+    const genders = groupBy(lines.filter((x) => x.it === 1), genName, (x) => ({ name: genName(x) }));
+    const coded = genders.reduce((s, g) => s + g.gross, 0);
+    receipts.sort((p, q) => (p.d === q.d ? (p.t < q.t ? 1 : -1) : (p.d < q.d ? 1 : -1)));
+    const days = Math.round((pd(b) - pd(a)) / 864e5) + 1;
+    return {
+      label: a === b ? 'Seçilen gün' : `Seçilen ${days} gün`, from: a, to: b, days, totals: T, prev: null, lastYear: null,
+      byProcess: withShare(byProcess, T.gross, 5), groups: withShare(groups, T.gross, 8), brands: withShare(brands, T.gross, 10),
+      products: products.slice(0, 15).map((x) => ({ ...x, share: T.gross ? r2((x.gross / T.gross) * 100) : 0 })),
+      brandCount: brands.filter((x) => !x.general).length,
+      categories: withShare(categories, T.gross, 8), genders: withShare(genders, coded, 6),
+      _lines: lines, _receipts: receipts,
+    };
+  }
+
+  const currentP = () => (tab === 'range' ? rangeP : data && data.periods[tab]);
+
   // ---------- Çizim ----------
   function render(animate) {
     if (!data) return;
@@ -525,7 +701,14 @@
     placePill();
     $('store').textContent = data.store && data.store.name ? data.store.name : 'Mağaza';
     updateStamp();
-    const P = data.periods[tab], T = P.totals;
+    $('rangecard').hidden = tab !== 'range';
+    if (tab === 'range' && !rangeP) {
+      if (!$('r-from').value) initRange();
+      $('p-range').textContent = 'Yükleniyor…';
+      loadRange();
+      return;
+    }
+    const P = currentP(), T = P.totals;
 
     $('p-range').textContent = P.from === P.to ? `${P.label} · ${dLong(P.from)}` : `${P.label} · ${dShort(P.from)} – ${dShort(P.to)}`;
     $('p-gross').replaceChildren(document.createTextNode(nf0.format(Math.round(T.gross))), el('small', { text: '₺' }));
@@ -564,7 +747,7 @@
       renderList($('categories'), P.categories, {});
     }
     renderProcess(P.byProcess);
-    renderRecent();
+    if (tab === 'range') renderReceipts(P); else renderRecent();
 
     if (animate) { const c = $('content'); c.classList.remove('fade'); void c.offsetWidth; c.classList.add('fade'); }
   }
@@ -618,7 +801,38 @@
     renderSplit($('process'), items, (x) => PROCESS_COLOR[x.code] || 'var(--general)', 'Ödeme şekli dağılımı');
   }
 
+  // Tarih sekmesi: seçilen dönemin tüm fişleri; dokununca satırları açılır.
+  function renderReceipts(P) {
+    const box = $('recent'); box.replaceChildren();
+    const list = P._receipts || [];
+    $('recent-title').textContent = 'Fişler';
+    $('recent-meta').textContent = list.length ? `${list.length} fiş` : '';
+    $('recent-more').hidden = list.length <= receiptLimit;
+    if (!list.length) { box.append(el('div', { class: 'empty', text: 'Bu dönemde fiş yok.' })); return; }
+    for (const rc of list.slice(0, receiptLimit)) {
+      const first = rc.lines[0] || {};
+      const what = (first.name || 'Satış') + (rc.lines.length > 1 ? ` +${rc.lines.length - 1}` : '');
+      const letter = (first.name || 'S').trim().charAt(0).toLocaleUpperCase('tr-TR');
+      const when = `${P.from === P.to ? '' : dShort(rc.d) + ' '}${rc.t} · ${PROCESS[rc.p] || rc.p}${rc.no ? ' · ' + rc.no : ''}`;
+      const row = el('div', { class: 'r', role: 'button', tabindex: '0', 'aria-expanded': 'false' },
+        el('div', { class: 'av' + (first.it === 1 ? '' : ' g'), text: letter }),
+        el('div', { style: 'min-width:0' },
+          el('div', { class: 'what' }, document.createTextNode(what), rc.r ? el('span', { class: 'tag', text: 'iade' }) : null),
+          el('div', { class: 'when', text: when })),
+        el('div', { class: 'val' + (rc.gross < 0 ? ' neg' : ''), text: tl(rc.gross) }));
+      const detail = el('div', { class: 'rc-lines', hidden: '' });
+      for (const x of rc.lines) {
+        detail.append(el('div', {}, el('span', { text: `${x.name}${x.brand && x.it === 1 ? ' · ' + x.brand : ''}` }),
+          el('span', { text: `${qty(x.qty)} × · ${tl(x.gross)}` })));
+      }
+      row.onclick = () => { const open = detail.hidden; detail.hidden = !open; row.classList.toggle('open', open); row.setAttribute('aria-expanded', String(open)); };
+      box.append(row, detail);
+    }
+  }
+  $('recent-more').onclick = () => { receiptLimit += 30; render(); };
+
   function renderRecent() {
+    $('recent-title').textContent = 'Son satışlar'; $('recent-meta').textContent = ''; $('recent-more').hidden = true;
     const box = $('recent'); box.replaceChildren();
     if (!data.recent || !data.recent.length) { box.append(el('div', { class: 'empty', text: 'Kayıt yok.' })); return; }
     for (const r of data.recent) {
@@ -637,6 +851,31 @@
 
   // ---------- Grafik (tek seri, SVG) ----------
   function chartSeries(P) {
+    if (tab === 'range') {
+      const L = P._lines, R = P._receipts.filter((x) => !x.r);
+      const bucket = (keyOf, keys, label, short) => keys.map((k) => {
+        const ls = L.filter((x) => keyOf(x) === k);
+        return { key: short(k), label: label(k), value: r2(ls.reduce((s, x) => s + x.gross, 0)),
+          qty: r2(ls.reduce((s, x) => s + x.qty, 0)), receipts: R.filter((x) => keyOf(x) === k).length };
+      });
+      if (P.from === P.to) {   // tek gün: saatlik
+        const hrs = [...new Set(L.map((x) => Number(x.t.slice(0, 2))))];
+        const a = Math.min(9, ...hrs), b = Math.max(21, ...hrs), keys = [];
+        for (let h = a; h <= b; h++) keys.push(h);
+        const hh = (h) => String(h).padStart(2, '0');
+        return { title: 'Saatlik satış', meta: dShort(P.from), every: 3,
+          items: bucket((x) => Number(x.t.slice(0, 2)), keys, (h) => `${hh(h)}:00–${hh(h + 1)}:00`, hh) };
+      }
+      if (P.days <= 62) {      // günlük
+        const keys = []; for (let d = P.from; d <= P.to; d = addD(d, 1)) keys.push(d);
+        return { title: 'Günlük satış', meta: `${P.days} gün`, every: Math.max(1, Math.ceil(keys.length / 7)),
+          items: bucket((x) => x.d, keys, dLong, (d) => (keys.length <= 8 ? DOW[pd(d).getDay()] : String(pd(d).getDate()))) };
+      }
+      const keys = monthsBetween(P.from, P.to);   // aylık
+      return { title: 'Aylık satış', meta: `${keys.length} ay`, every: Math.max(1, Math.ceil(keys.length / 8)),
+        items: bucket((x) => x.d.slice(0, 7), keys, (m) => `${MON_LONG[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`,
+          (m) => MON[Number(m.slice(5)) - 1]) };
+    }
     if (tab === 'today') {
       const hrs = data.hourly;
       let a = hrs.findIndex((h) => h.gross || h.prevGross), b = 23 - [...hrs].reverse().findIndex((h) => h.gross || h.prevGross);
@@ -755,7 +994,7 @@
       el('thead', {}, el('tr', {}, el('th', { text: '' }), el('th', { text: 'Ciro' }), el('th', { text: 'Adet' }), el('th', { text: 'Fiş' }))), tb)));
   }
 
-  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => data && renderChart(data.periods[tab]), 150); });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const P = data && currentP(); if (P) renderChart(P); }, 150); });
 
   // ---------- Başlangıç ----------
   cfg = loadCfg();
