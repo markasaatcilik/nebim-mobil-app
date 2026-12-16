@@ -21,6 +21,7 @@
     --grid: #e9ebf0; --axis: #cfd3dc; --line: #eceef3;
     --accent: #257de0; --accent-ink: #1b64be; --accent-soft: #e6f0fd; --accent2: #f47230;
     --general: #b3b8c4; --up: #0a7d24; --down: #c22f31; --ok: #12a150;
+    --c3: #00b894; --c4: #f2a600;
     --hero-a: #2b84ea; --hero-b: #1757ac;
     --shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 16px rgba(16,24,40,.06);
     --radius: 20px;
@@ -31,6 +32,7 @@
       --grid: #26272d; --axis: #3c3e46; --line: #24252b;
       --accent: #338ced; --accent-ink: #84b9f3; --accent-soft: #10243f; --accent2: #e76624;
       --general: #5d616b; --up: #53c556; --down: #eb6263; --ok: #30c46c;
+      --c3: #00a888; --c4: #d28e05;
       --hero-a: #1f6fd0; --hero-b: #0e3d7e;
       --shadow: none;
     }
@@ -162,6 +164,8 @@
   .legend .ln { flex: 1; min-width: 0; }
   .legend .lv { font-weight: 700; white-space: nowrap; }
   .legend .lp { color: var(--ink3); font-size: 12px; width: 40px; text-align: right; }
+  .subh { font-size: 13px; font-weight: 650; color: var(--ink2); margin: 0 0 10px; }
+  .subh.gap { margin-top: 20px; }
 
   /* Son satışlar */
   .recent { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -279,6 +283,14 @@
       <div class="card">
         <div class="card-h"><h2>Markalar</h2><span class="meta" id="brands-meta"></span></div>
         <div class="list" id="brands"></div>
+      </div>
+
+      <div class="card" id="catcard">
+        <div class="card-h"><h2>Kategori ve cinsiyet</h2></div>
+        <div class="subh">Cinsiyet <span style="font-weight:500;color:var(--ink3)">· yalnızca kodlu ürünler</span></div>
+        <div id="genders"></div>
+        <div class="subh gap">Kategori</div>
+        <div class="list" id="categories"></div>
       </div>
 
       <div class="card">
@@ -545,6 +557,12 @@
     renderList($('products'), prods, { product: true, rank: true });
     $('products-more').hidden = showAllProducts || P.products.length <= 8;
     renderList($('groups'), P.groups, {});
+    // Kategori ve cinsiyet (eski veride yoksa kart gizlenir)
+    $('catcard').hidden = !P.categories;
+    if (P.categories) {
+      renderSplit($('genders'), P.genders, (x) => GENDER_COLOR[x.name] || 'var(--general)', 'Cinsiyet dağılımı');
+      renderList($('categories'), P.categories, {});
+    }
     renderProcess(P.byProcess);
     renderRecent();
 
@@ -575,22 +593,29 @@
     }
   }
 
-  function renderProcess(items) {
-    const box = $('process'); box.replaceChildren();
+  // Renk varlığa bağlı, sıraya değil: Erkek her zaman mavi, Kadın her zaman turuncu.
+  const GENDER_COLOR = { 'Erkek': 'var(--accent)', 'Kadın': 'var(--accent2)', 'Unisex': 'var(--c3)', 'Çocuk': 'var(--c4)' };
+  const PROCESS_COLOR = { R: 'var(--accent)', RI: 'var(--accent2)' };
+
+  function renderSplit(box, items, colorOf, aria) {
+    box.replaceChildren();
     const list = (items || []).filter((x) => x.gross > 0);
     const total = list.reduce((s, x) => s + x.gross, 0);
     if (!total) { box.append(el('div', { class: 'empty', text: 'Bu dönemde satış yok.' })); return; }
-    const colors = ['var(--accent)', 'var(--accent2)', 'var(--general)'];
-    const split = el('div', { class: 'split', role: 'img', 'aria-label': 'Ödeme şekli dağılımı' });
+    const split = el('div', { class: 'split', role: 'img', 'aria-label': aria });
     const legend = el('div', { class: 'legend' });
-    list.forEach((x, i) => {
-      const seg = el('i'); seg.style.width = `${(x.gross / total) * 100}%`; seg.style.background = colors[Math.min(i, 2)];
+    for (const x of list) {
+      const color = colorOf(x);
+      const seg = el('i'); seg.style.width = `${(x.gross / total) * 100}%`; seg.style.background = color;
       split.append(seg);
-      const sw = el('span', { class: 'sw' }); sw.style.background = colors[Math.min(i, 2)];
+      const sw = el('span', { class: 'sw' }); sw.style.background = color;
       legend.append(el('div', {}, sw, el('span', { class: 'ln', text: `${x.name} · ${qty(x.qty)} adet` }),
         el('span', { class: 'lv', text: tl(x.gross) }), el('span', { class: 'lp', text: `%${nf0.format((x.gross / total) * 100)}` })));
-    });
+    }
     box.append(split, legend);
+  }
+  function renderProcess(items) {
+    renderSplit($('process'), items, (x) => PROCESS_COLOR[x.code] || 'var(--general)', 'Ödeme şekli dağılımı');
   }
 
   function renderRecent() {
