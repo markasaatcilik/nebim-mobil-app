@@ -198,6 +198,10 @@
 
   /* ---------- Ayarlar ---------- */
   .setup { padding-top: calc(16px + env(safe-area-inset-top)); }
+  .setup .backtop { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 4px -6px; padding: 8px 10px; min-height: 44px;
+    border: 0; background: none; color: var(--accent); font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .setup .backtop[hidden] { display: none; }
+  .setup .backtop:active { opacity: .5; }
   .setup .brand { display: flex; align-items: center; gap: 12px; margin: 8px 2px 4px; }
   .setup .brand img { width: 48px; height: 48px; border-radius: 12px; }
   .setup .brand b { font-size: 22px; letter-spacing: -0.02em; }
@@ -229,6 +233,7 @@
 
   <!-- ===== Ayarlar ===== -->
   <section id="setup" class="setup" hidden>
+    <button type="button" class="backtop" id="back-top" hidden aria-label="Rapora geri dön"><svg viewBox="0 0 12 20" width="12" height="20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rapor</span></button>
     <div class="brand"><img src="icons/icon-192.png" alt=""><b>Mağaza Satış</b></div>
     <div class="card">
       <p>Bilgiler yalnızca bu telefonda saklanır. Buraya <b>yalnızca okuma</b> yetkili (Contents: Read-only) ayrı bir token girin; bilgisayardaki yazma token'ını kullanmayın.</p>
@@ -402,6 +407,8 @@
     $('f-token').placeholder = c.token ? '(kayıtlı — değiştirmek için yeni token girin)' : 'github_pat_…';
     $('forget').hidden = !c.token;
     $('back').hidden = !(c.token && data);
+    $('back-top').hidden = $('back').hidden;
+    scrollTo(0, 0);
     $('pushcard').hidden = !c.token;
     if (c.token) pushStatus();
     $('setup-err').textContent = msg || '';
@@ -422,7 +429,29 @@
       $('setup').hidden = true; $('app').hidden = false;
     } catch (e) { cfg = prev; $('setup-err').textContent = e.message; }
   };
-  $('back').onclick = () => { $('setup').hidden = true; $('app').hidden = false; render(); };
+  // Ayarlardan rapora dön: kayıtlı bilgileri değiştirmez (yazılan ama kaydedilmeyen alanlar atılır)
+  const leaveSetup = () => {
+    if ($('back').hidden || $('setup').hidden) return;
+    $('setup').hidden = true; $('app').hidden = false; render(); scrollTo(0, 0);
+  };
+  $('back').onclick = leaveSetup;
+  $('back-top').onclick = leaveSetup;
+  // iOS gibi: ekranın sol kenarından sağa kaydırınca geri dön
+  (() => {
+    let sx = 0, sy = 0, on = false;
+    const setup = $('setup');
+    setup.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      on = e.touches.length === 1 && t.clientX < 40 && !e.target.closest('input,textarea');
+      sx = t.clientX; sy = t.clientY;
+    }, { passive: true });
+    setup.addEventListener('touchend', (e) => {
+      if (!on) return; on = false;
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy);
+      if (dx > 70 && dx > dy * 1.5) leaveSetup();
+    }, { passive: true });
+    setup.addEventListener('touchcancel', () => { on = false; }, { passive: true });
+  })();
   $('forget').onclick = () => {
     if (!confirm('Token ve kayıtlı rapor bu telefondan silinsin mi?')) return;
     localStorage.removeItem(LS_CFG); localStorage.removeItem(LS_DATA); cfg = null; data = null; showSetup();
