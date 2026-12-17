@@ -1171,13 +1171,14 @@
 
   function onAggregate(orders) {
     const fm = onState.marka, fk = onState.kanal;
-    const T = { tutar: 0, adet: 0, siparis: 0, iptalSiparis: 0, iptalTutar: 0 };
+    const T = { tutar: 0, adet: 0, siparis: 0, iptalSiparis: 0, iptalTutar: 0, odenmedi: 0 };
     const brands = new Map(), channels = new Map(), list = [];
     for (const s of orders) {
       const [, , , , , iptal, kanal, , lines] = s;
       if (fk && kanal !== fk) continue;
       const ls = lines.filter((l) => !fm || (l[2] || NO_BRAND) === fm);
       if (!ls.length) continue;
+      if (iptal === 2) { T.odenmedi++; continue; }   // ödemesi alınmamış deneme: ciroya ve listeye girmez
       const amount = r2(ls.reduce((t, l) => t + (iptal || l[5] ? 0 : l[4]), 0));
       list.push({ s, ls, amount, gross: r2(ls.reduce((t, l) => t + l[4], 0)) });
       if (iptal) { T.iptalSiparis++; T.iptalTutar += ls.reduce((t, l) => t + l[4], 0); continue; }
@@ -1232,7 +1233,7 @@
     const filt = [onState.marka, onState.kanal].filter(Boolean).join(' · ');
     $('on-period').textContent = `Online · ${onP.rg.label}${filt ? ' · ' + filt : ''}`;
     $('on-gross').replaceChildren(document.createTextNode(nf0.format(Math.round(T.tutar))), el('small', { text: '₺' }));
-    $('on-sub').textContent = 'KDV dahil · iptal/iade hariç';
+    $('on-sub').textContent = `KDV dahil · iptal/iade hariç${T.odenmedi ? ` · ${T.odenmedi} ödenmemiş deneme sayılmadı` : ''}`;
     $('on-qty').textContent = qty(T.adet);
     $('on-orders').textContent = nf0.format(T.siparis);
     $('on-avg').textContent = T.siparis ? tl(T.tutar / T.siparis) : '—';
