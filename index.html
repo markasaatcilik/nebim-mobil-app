@@ -69,12 +69,12 @@
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* Kayan seçim göstergeli sekmeler */
-  .tabs { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 12px;
+  .tabs { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 12px;
     background: var(--line); background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 3px; border-radius: 12px; }
-  .tabs .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 5); border-radius: 9px;
+  .tabs .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 6); border-radius: 9px;
     background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.12); transition: transform .28s cubic-bezier(.3,.7,.2,1); }
   .tabs button { position: relative; z-index: 1; border: 0; background: transparent; padding: 9px 0; min-height: 38px; border-radius: 9px;
-    font-weight: 600; font-size: 14px; color: var(--ink2); cursor: pointer; user-select: none; -webkit-user-select: none; transition: color .2s; }
+    font-weight: 600; font-size: 13.5px; letter-spacing: -0.01em; color: var(--ink2); cursor: pointer; user-select: none; -webkit-user-select: none; transition: color .2s; }
   .tabs button[aria-selected="true"] { color: var(--ink); }
 
   .banner { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13px;
@@ -175,6 +175,22 @@
   .quick button { border: 0; background: var(--accent-soft); color: var(--accent-ink); font-weight: 650; font-size: 13px;
     padding: 9px 2px; border-radius: 999px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .loading { opacity: .55; transition: opacity .2s; }
+  /* Online sekmesi */
+  .range select { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid var(--axis); background: var(--surface2); font-size: 16px; color: var(--ink); font-family: inherit; }
+  .on-row { margin-top: 12px; }
+  .hint { font-size: 12.5px; color: var(--ink3); padding-top: 13px; }
+  .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .seg button { border: 0; background: var(--surface2); color: var(--ink2); font-weight: 650; font-size: 13px; padding: 9px 2px;
+    border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+  .item.tap { cursor: pointer; }
+  .rc-head { font-size: 12px; color: var(--ink3); }
+  .chn { font-size: 12px; color: var(--ink2); margin-top: 2px; overflow-wrap: anywhere; }
+  .on-detail { margin-left: 48px; padding: 8px 0 10px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--ink2); display: grid; gap: 6px; }
+  .on-detail .ln { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .on-detail .ln b { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .on-detail .rc-head { overflow-wrap: anywhere; }
   .rc-lines { margin: 6px 0 0 48px; display: grid; gap: 4px; font-size: 12.5px; color: var(--ink2); }
   .rc-lines div { display: flex; justify-content: space-between; gap: 8px; }
   .rc-lines span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -286,6 +302,7 @@
         <button role="tab" data-p="month" aria-selected="false">Ay</button>
         <button role="tab" data-p="year" aria-selected="false">Yıl</button>
         <button role="tab" data-p="range" aria-selected="false">Tarih</button>
+        <button role="tab" data-p="online" aria-selected="false">Online</button>
       </div>
       <div class="banner" id="banner" role="status"></div>
     </header>
@@ -362,6 +379,59 @@
 
       <p class="foot">Tutarlar KDV dahil, iadeler düşülmüş · Kaynak: Nebim V3<br>Yenilemek için aşağı çekin</p>
     </div>
+
+    <!-- ===== Online (Ticimax) ===== -->
+    <div id="online" hidden>
+      <div class="card range">
+        <div class="seg" id="on-mode" role="group" aria-label="Dönem türü">
+          <button data-m="ay">Ay</button><button data-m="yil">Yıl</button><button data-m="aralik">Tarih aralığı</button>
+        </div>
+        <div class="dates on-row" id="on-ay-box">
+          <div><label for="on-ay">Ay</label><select id="on-ay"></select></div>
+          <div><div class="hint" id="on-ay-hint" style="padding-top:30px"></div></div>
+        </div>
+        <div class="on-row" id="on-yil-box" hidden><label for="on-yil">Yıl</label><select id="on-yil"></select></div>
+        <div class="dates on-row" id="on-aralik-box" hidden>
+          <div><label for="on-from">Başlangıç</label><input type="date" id="on-from"></div>
+          <div><label for="on-to">Bitiş</label><input type="date" id="on-to"></div>
+        </div>
+        <div class="dates on-row">
+          <div><label for="on-marka">Marka</label><select id="on-marka"></select></div>
+          <div><label for="on-kanal">Pazaryeri</label><select id="on-kanal"></select></div>
+        </div>
+      </div>
+
+      <div class="hero">
+        <div class="period" id="on-period">—</div>
+        <div class="big" id="on-gross">0<small>₺</small></div>
+        <div class="sub" id="on-sub">Online satış · KDV dahil · iptal/iade hariç</div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Satılan adet</div><div class="v" id="on-qty">—</div></div>
+        <div class="kpi"><div class="k">Sipariş</div><div class="v" id="on-orders">—</div></div>
+        <div class="kpi"><div class="k">Ortalama sipariş</div><div class="v" id="on-avg">—</div></div>
+        <div class="kpi"><div class="k">İptal / iade</div><div class="v" id="on-cancel">—</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>Markalar</h2><span class="meta" id="on-brands-meta"></span></div>
+        <div class="list" id="on-brands"></div>
+        <button class="more" id="on-brands-more" hidden>Tüm markaları göster</button>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>Pazaryeri dağılımı</h2></div>
+        <div id="on-channels"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>Siparişler</h2><span class="meta" id="on-orders-meta"></span></div>
+        <div class="recent" id="on-list"></div>
+        <button class="more" id="on-more" hidden>Daha fazla sipariş göster</button>
+      </div>
+
+      <p class="foot" id="on-foot">Kaynak: Ticimax</p>
+    </div>
   </section>
 </div>
 
@@ -371,7 +441,7 @@
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
-  const TABS = ['today', 'week', 'month', 'year', 'range'];
+  const TABS = ['today', 'week', 'month', 'year', 'range', 'online'];
 
   const $ = (id) => document.getElementById(id);
   const el = (tag, attrs = {}, ...kids) => {
@@ -592,6 +662,7 @@
       if (d) { data = d; localStorage.setItem(LS_DATA, JSON.stringify(d)); render(); }
       else updateStamp();
       if (tab === 'range') await loadRange(true);   // içinde bulunulan ayı da tazele
+      if (tab === 'online') await loadOnline(true);
       setBanner('');
     } catch (e) {
       if (throwErr) throw e;
@@ -672,13 +743,13 @@
     };
   });
   // Yatay kaydırmayla sekme değiştir (yalnızca içerik alanında; grafik ve tablo hariç)
-  (() => {
+  for (const area of [$('content'), $('online')]) {
     let sx = 0, sy = 0, on = false;
-    $('content').addEventListener('touchstart', (e) => {
-      on = e.touches.length === 1 && !e.target.closest('.chart, .tablewrap');
+    area.addEventListener('touchstart', (e) => {
+      on = e.touches.length === 1 && !e.target.closest('.chart, .tablewrap, select, input');
       sx = e.touches[0].clientX; sy = e.touches[0].clientY;
     }, { passive: true });
-    $('content').addEventListener('touchend', (e) => {
+    area.addEventListener('touchend', (e) => {
       if (!on) return; on = false;
       const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
       if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
@@ -686,7 +757,7 @@
       if (i < 0 || i >= TABS.length) return;
       tab = TABS[i]; localStorage.setItem(LS_TAB, tab); showAllProducts = false; render(true);
     }, { passive: true });
-  })();
+  }
 
   function deltaChip(cur, base) {
     if (!base) return el('span', { class: 'cd flat', text: cur ? 'yeni' : '—' });
@@ -847,6 +918,14 @@
     placePill();
     $('store').textContent = data.store && data.store.name ? data.store.name : 'Mağaza';
     updateStamp();
+    const isOnline = tab === 'online';
+    $('content').hidden = isOnline; $('online').hidden = !isOnline;
+    if (isOnline) {
+      if (!onIndex) { $('on-period').textContent = 'Yükleniyor…'; loadOnline(); }
+      else renderOnline();
+      if (animate) { const c = $('online'); c.classList.remove('fade'); void c.offsetWidth; c.classList.add('fade'); }
+      return;
+    }
     $('rangecard').hidden = tab !== 'range';
     if (tab === 'range' && !rangeP) {
       if (!$('r-from').value) initRange();
@@ -999,6 +1078,219 @@
           el('div', { class: 'when', text: `${when} · ${r.payment || r.process}` })),
         el('div', { class: 'val' + (r.gross < 0 ? ' neg' : ''), text: tl(r.gross) })));
     }
+  }
+
+  // ---------- Online sekmesi (Ticimax siparişleri; bilgisayardaki TicimaxYedek programı yükler) ----------
+  // online/index.json: { generatedAt, aylar: ['YYYY-MM'], kanalAlani }
+  // online/YYYY-MM.json: { s: [[id, no, tarih, saat, durum, iptal, kanal, kanalHam, [[stok, ad, marka, adet, tutar, satirIptal]]]] }
+  const LS_ON = 'nm.online';
+  const NO_BRAND = '(Markasız)';
+  const KANAL_COLOR = { 'Web sitesi': 'var(--accent)', 'Trendyol': 'var(--accent2)', 'Hepsiburada': 'var(--c3)', 'n11': 'var(--c4)' };
+  let onIndex = null, onState = null, onP = null, onReq = 0, onLimit = 30, onAllBrands = false;
+  const onMonthCache = new Map();
+
+  function onDefaults() {
+    let s = null; try { s = JSON.parse(localStorage.getItem(LS_ON)); } catch { s = null; }
+    const today = data ? data.today : ymdL(new Date());
+    const last = onIndex && onIndex.aylar.length ? onIndex.aylar[onIndex.aylar.length - 1] : today.slice(0, 7);
+    return Object.assign({ mode: 'ay', ay: last, yil: last.slice(0, 4), from: addD(today, -29), to: today, marka: '', kanal: '' }, s || {});
+  }
+  const saveOn = () => localStorage.setItem(LS_ON, JSON.stringify(onState));
+
+  function fillSelect(sel, values, current, allLabel) {
+    sel.replaceChildren();
+    if (allLabel) sel.append(el('option', { value: '', text: allLabel }));
+    for (const v of values) sel.append(el('option', { value: typeof v === 'string' ? v : v.value, text: typeof v === 'string' ? v : v.text }));
+    if (current && ![...sel.options].some((o) => o.value === current)) sel.append(el('option', { value: current, text: current }));
+    sel.value = current || '';
+  }
+  const ayAdi = (m) => `${MON_LONG[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`;
+
+  function onMonthsNeeded() {
+    const have = onIndex ? onIndex.aylar : [];
+    if (onState.mode === 'ay') return have.includes(onState.ay) ? [onState.ay] : [];
+    if (onState.mode === 'yil') return have.filter((m) => m.startsWith(onState.yil));
+    const a = onState.from.slice(0, 7), b = onState.to.slice(0, 7);
+    return have.filter((m) => m >= a && m <= b);
+  }
+  function onRange() {
+    if (onState.mode === 'ay') { const d = pd(onState.ay + '-01'); return { from: onState.ay + '-01', to: ymdL(new Date(d.getFullYear(), d.getMonth() + 1, 0)), label: ayAdi(onState.ay) }; }
+    if (onState.mode === 'yil') return { from: `${onState.yil}-01-01`, to: `${onState.yil}-12-31`, label: `${onState.yil} yılı` };
+    const [a, b] = onState.from <= onState.to ? [onState.from, onState.to] : [onState.to, onState.from];
+    return { from: a, to: b, label: a === b ? dLong(a) : `${dShort(a)} – ${dShort(b)} ${b.slice(0, 4)}` };
+  }
+
+  async function loadOnline(force) {
+    if (!cfg && !localTest) return;
+    const req = ++onReq;
+    $('online').classList.add('loading');
+    try {
+      if (!onIndex || force) {
+        const idx = await fetchFile('online/index.json');
+        if (req !== onReq) return;
+        onIndex = idx || { aylar: [] };
+        if (force) { const cur = onIndex.aylar[onIndex.aylar.length - 1]; if (cur) onMonthCache.delete(cur); }
+      }
+      if (!onState) onState = onDefaults();
+      const months = onMonthsNeeded();
+      const files = [];
+      for (let i = 0; i < months.length; i += 6) {
+        files.push(...await Promise.all(months.slice(i, i + 6).map(async (m) => {
+          if (onMonthCache.has(m)) return onMonthCache.get(m);
+          const f = (await fetchFile(`online/${m}.json`)) || { s: [] };
+          onMonthCache.set(m, f); return f;
+        })));
+      }
+      if (req !== onReq) return;
+      const rg = onRange();
+      const orders = [];
+      for (const f of files) for (const s of f.s) if (s[2] >= rg.from && s[2] <= rg.to) orders.push(s);
+      onP = { rg, orders };
+      onLimit = 30; onAllBrands = false;
+      if (!errorMsg.startsWith('⚠')) setBanner('');
+    } catch (e) {
+      if (req === onReq) setBanner(`⚠ ${e.message}`);
+    } finally {
+      if (req === onReq) $('online').classList.remove('loading');
+    }
+    if (req === onReq && tab === 'online') renderOnline();
+  }
+
+  // Filtre denetimleri
+  document.querySelectorAll('#on-mode button').forEach((b) => {
+    b.onclick = () => { onState.mode = b.dataset.m; saveOn(); loadOnline(); };
+  });
+  $('on-ay').onchange = () => { onState.ay = $('on-ay').value; saveOn(); loadOnline(); };
+  $('on-yil').onchange = () => { onState.yil = $('on-yil').value; saveOn(); loadOnline(); };
+  $('on-from').onchange = () => { if ($('on-from').value) { onState.from = $('on-from').value; saveOn(); loadOnline(); } };
+  $('on-to').onchange = () => { if ($('on-to').value) { onState.to = $('on-to').value; saveOn(); loadOnline(); } };
+  $('on-marka').onchange = () => { onState.marka = $('on-marka').value; saveOn(); onLimit = 30; renderOnline(); };
+  $('on-kanal').onchange = () => { onState.kanal = $('on-kanal').value; saveOn(); onLimit = 30; renderOnline(); };
+  $('on-more').onclick = () => { onLimit += 30; renderOnline(); };
+  $('on-brands-more').onclick = () => { onAllBrands = true; renderOnline(); };
+
+  function onAggregate(orders) {
+    const fm = onState.marka, fk = onState.kanal;
+    const T = { tutar: 0, adet: 0, siparis: 0, iptalSiparis: 0, iptalTutar: 0 };
+    const brands = new Map(), channels = new Map(), list = [];
+    for (const s of orders) {
+      const [, , , , , iptal, kanal, , lines] = s;
+      if (fk && kanal !== fk) continue;
+      const ls = lines.filter((l) => !fm || (l[2] || NO_BRAND) === fm);
+      if (!ls.length) continue;
+      const amount = r2(ls.reduce((t, l) => t + (iptal || l[5] ? 0 : l[4]), 0));
+      list.push({ s, ls, amount, gross: r2(ls.reduce((t, l) => t + l[4], 0)) });
+      if (iptal) { T.iptalSiparis++; T.iptalTutar += ls.reduce((t, l) => t + l[4], 0); continue; }
+      let counted = false;
+      for (const l of ls) {
+        if (l[5]) { T.iptalTutar += l[4]; continue; }
+        counted = true;
+        T.tutar += l[4]; T.adet += l[3];
+        const bn = l[2] || NO_BRAND;
+        const b = brands.get(bn) || { name: bn, gross: 0, qty: 0, ch: new Map() };
+        b.gross += l[4]; b.qty += l[3]; b.ch.set(kanal, (b.ch.get(kanal) || 0) + l[3]); brands.set(bn, b);
+        const c = channels.get(kanal) || { name: kanal, code: kanal, gross: 0, qty: 0, orders: new Set() };
+        c.gross += l[4]; c.qty += l[3]; c.orders.add(s[0]); channels.set(kanal, c);
+      }
+      if (counted) T.siparis++;
+    }
+    T.tutar = r2(T.tutar); T.iptalTutar = r2(T.iptalTutar);
+    const sortG = (a, b) => b.gross - a.gross;
+    return { T, brands: [...brands.values()].sort(sortG), channels: [...channels.values()].map((c) => ({ ...c, gross: r2(c.gross), n: c.orders.size })).sort(sortG), list };
+  }
+
+  function renderOnline() {
+    if (!onState) onState = onDefaults();
+    const aylar = onIndex ? onIndex.aylar : [];
+    // Dönem denetimleri
+    document.querySelectorAll('#on-mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === onState.mode)));
+    $('on-ay-box').hidden = onState.mode !== 'ay'; $('on-yil-box').hidden = onState.mode !== 'yil'; $('on-aralik-box').hidden = onState.mode !== 'aralik';
+    fillSelect($('on-ay'), [...aylar].reverse().map((m) => ({ value: m, text: ayAdi(m) })), onState.ay);
+    fillSelect($('on-yil'), [...new Set(aylar.map((m) => m.slice(0, 4)))].reverse(), onState.yil);
+    $('on-from').value = onState.from; $('on-to').value = onState.to;
+    if (aylar.length) { $('on-from').min = $('on-to').min = `${aylar[0]}-01`; }
+    $('on-ay-hint').textContent = aylar.length ? `Yedekte ${aylar.length} ay var` : '';
+
+    if (!onIndex || !aylar.length) {
+      $('on-period').textContent = 'Online veri yok';
+      $('on-gross').replaceChildren(document.createTextNode('—'));
+      $('on-sub').textContent = 'Bilgisayardaki Ticimax yedek programı henüz veri yüklemedi.';
+      for (const id of ['on-qty', 'on-orders', 'on-avg', 'on-cancel']) $(id).textContent = '—';
+      for (const id of ['on-brands', 'on-channels', 'on-list']) $(id).replaceChildren(el('div', { class: 'empty', text: 'Veri yok.' }));
+      $('on-more').hidden = $('on-brands-more').hidden = true;
+      return;
+    }
+    if (!onP) return;
+    // Marka / pazaryeri seçenekleri: dönemdeki tüm siparişlerden
+    const allBrands = new Set(), allCh = new Set();
+    for (const s of onP.orders) { allCh.add(s[6]); for (const l of s[8]) allBrands.add(l[2] || NO_BRAND); }
+    const trSort = (a, b) => a.localeCompare(b, 'tr');
+    fillSelect($('on-marka'), [...allBrands].sort(trSort), onState.marka, 'Tüm markalar');
+    fillSelect($('on-kanal'), [...allCh].sort(trSort), onState.kanal, 'Tüm pazaryerleri');
+
+    const A = onAggregate(onP.orders), T = A.T;
+    const filt = [onState.marka, onState.kanal].filter(Boolean).join(' · ');
+    $('on-period').textContent = `Online · ${onP.rg.label}${filt ? ' · ' + filt : ''}`;
+    $('on-gross').replaceChildren(document.createTextNode(nf0.format(Math.round(T.tutar))), el('small', { text: '₺' }));
+    $('on-sub').textContent = 'KDV dahil · iptal/iade hariç';
+    $('on-qty').textContent = qty(T.adet);
+    $('on-orders').textContent = nf0.format(T.siparis);
+    $('on-avg').textContent = T.siparis ? tl(T.tutar / T.siparis) : '—';
+    $('on-cancel').textContent = T.iptalTutar ? `${tl(T.iptalTutar)}` : '—';
+
+    // Markalar: adet, tutar ve hangi pazaryerinden
+    const box = $('on-brands'); box.replaceChildren();
+    $('on-brands-meta').textContent = A.brands.length ? `${A.brands.length} marka` : '';
+    const shown = onAllBrands ? A.brands : A.brands.slice(0, 10);
+    $('on-brands-more').hidden = onAllBrands || A.brands.length <= 10;
+    if (!A.brands.length) box.append(el('div', { class: 'empty', text: 'Bu dönemde online satış yok.' }));
+    const max = Math.max(1, ...A.brands.map((b) => b.gross));
+    shown.forEach((b, i) => {
+      const chText = [...b.ch].sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${qty(n)}`).join(' · ');
+      const bar = el('i'); bar.style.width = `${Math.max(0, (b.gross / max) * 100)}%`;
+      const row = el('div', { class: 'item tap' + (b.name === NO_BRAND ? ' general' : ''), role: 'button', tabindex: '0' },
+        el('div', { class: 'rank', text: String(i + 1) }),
+        el('div', {},
+          el('div', { class: 'top' }, el('div', { class: 'name', text: b.name }), el('div', { class: 'val', text: tl(b.gross) })),
+          el('div', { class: 'meta' }, el('span', { text: `${qty(b.qty)} adet` }), el('span', { text: `%${nf0.format(T.tutar ? (b.gross / T.tutar) * 100 : 0)}` })),
+          el('div', { class: 'chn', text: chText }),
+          el('div', { class: 'track' }, bar)));
+      row.onclick = () => { onState.marka = onState.marka === b.name ? '' : b.name; saveOn(); onLimit = 30; renderOnline(); scrollTo({ top: 0, behavior: 'smooth' }); };
+      box.append(row);
+    });
+
+    renderSplit($('on-channels'), A.channels, (x) => KANAL_COLOR[x.name] || 'var(--general)', 'Pazaryeri dağılımı',
+      (x) => `${qty(x.qty)} adet · ${x.n} sipariş`);
+
+    // Sipariş listesi + detay
+    const lb = $('on-list'); lb.replaceChildren();
+    $('on-orders-meta').textContent = A.list.length ? `${A.list.length} sipariş` : '';
+    $('on-more').hidden = A.list.length <= onLimit;
+    if (!A.list.length) lb.append(el('div', { class: 'empty', text: 'Bu dönemde sipariş yok.' }));
+    for (const o of A.list.slice(0, onLimit)) {
+      const [id, no, d, t, durum, iptal, kanal, kanalHam] = o.s;
+      const first = o.ls[0] || [];
+      const what = (first[1] || 'Sipariş') + (o.ls.length > 1 ? ` +${o.ls.length - 1}` : '');
+      const row = el('div', { class: 'r', role: 'button', tabindex: '0', 'aria-expanded': 'false' },
+        el('div', { class: 'av', text: (kanal || '?').charAt(0).toLocaleUpperCase('tr-TR') }),
+        el('div', { style: 'min-width:0' },
+          el('div', { class: 'what' }, document.createTextNode(what), iptal ? el('span', { class: 'tag', text: durum }) : null),
+          el('div', { class: 'when', text: `${dShort(d)} ${t} · ${kanal} · ${iptal ? 'iptal/iade' : durum}` })),
+        el('div', { class: 'val' + (iptal ? ' neg' : ''), text: tl(iptal ? o.gross : o.amount) }));
+      const detail = el('div', { class: 'on-detail', hidden: '' },
+        el('div', { class: 'rc-head', text: `Sipariş no ${no} · ${durum} · ${dLong(d)} ${t}` }),
+        el('div', { class: 'rc-head', text: `Pazaryeri: ${kanal}${kanalHam && kanalHam !== kanal ? ` (Ticimax: ${kanalHam})` : ''} · Ticimax #${id}` }));
+      for (const l of o.ls) {
+        detail.append(el('div', { class: 'ln' },
+          el('span', { text: `${l[1]} · ${l[2] || NO_BRAND} · ${l[0]}${l[5] ? ' · iptal/iade' : ''}` }),
+          el('b', { text: `${qty(l[3])} × ${tl(l[4])}` })));
+      }
+      row.onclick = () => { const open = detail.hidden; detail.hidden = !open; row.classList.toggle('open', open); row.setAttribute('aria-expanded', String(open)); };
+      lb.append(row, detail);
+    }
+    const g = onIndex.generatedAt ? new Date(onIndex.generatedAt) : null;
+    $('on-foot').textContent = `Kaynak: Ticimax · pazaryeri alanı: ${onIndex.kanalAlani || 'SiparisKaynagi'} · marka: Ticimax, yoksa Nebim` +
+      (g ? ` · güncelleme ${g.toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '');
   }
 
   // ---------- Grafik (tek seri, SVG) ----------
