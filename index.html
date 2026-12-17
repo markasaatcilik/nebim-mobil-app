@@ -56,8 +56,17 @@
     background: var(--page); background: color-mix(in srgb, var(--page) 86%, transparent); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px); }
   .row { display: flex; align-items: center; gap: 10px; }
   .grow { flex: 1; min-width: 0; }
-  .eyebrow { font-size: 12px; font-weight: 600; color: var(--ink3); letter-spacing: .02em; }
-  .store { font-weight: 750; font-size: clamp(18px, 5.2vw, 24px); letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eyebrow { font-size: 11.5px; font-weight: 650; color: var(--ink3); letter-spacing: .04em; text-transform: uppercase; }
+  .store { font-weight: 750; font-size: clamp(20px, 5.8vw, 26px); letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Mağaza seçimi: başlığa dokununca seçilir, sağa/sola kaydırınca değişir */
+  .storesel { position: relative; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin: 1px 0 0 -2px; padding: 0 2px;
+    border-radius: 8px; cursor: pointer; touch-action: pan-y; }
+  .storesel:active { opacity: .6; }
+  .storesel .chev { width: 20px; height: 20px; flex: none; stroke: var(--accent); fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; margin-top: 2px; }
+  .storesel select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .sdots { display: inline-flex; gap: 4px; margin-left: 4px; flex: none; }
+  .sdots i { width: 5px; height: 5px; border-radius: 50%; background: var(--axis); }
+  .sdots i.on { background: var(--accent); }
   .status { display: flex; align-items: center; gap: 6px; color: var(--ink2); font-size: 12.5px; margin-top: 2px; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; margin-left: 3px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
   .dot.stale { background: var(--ink3); box-shadow: none; }
@@ -179,6 +188,15 @@
   .range select { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border-radius: 12px;
     border: 1px solid var(--axis); background: var(--surface2); font-size: 16px; color: var(--ink); font-family: inherit; }
   .on-row { margin-top: 12px; }
+  .on-filters { margin-top: 12px; }
+  /* Tümü: mağaza + online marka adetleri */
+  .track.two { display: flex; gap: 2px; background: transparent; }
+  .track.two i { border-radius: 3px; }
+  .track.two i.o { background: var(--accent2); }
+  .keys { display: flex; gap: 14px; font-size: 12px; color: var(--ink2); margin: -4px 0 12px; }
+  .keys span { display: inline-flex; align-items: center; gap: 6px; }
+  .keys i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
+  .keys i.o { background: var(--accent2); }
   .on-pull { display: flex; align-items: center; gap: 12px; }
   .on-pull .txt { flex: 1; min-width: 0; font-size: 13px; color: var(--ink2); line-height: 1.35; }
   .on-pull .txt b { color: var(--ink); font-weight: 650; }
@@ -289,8 +307,13 @@
     <header class="top">
       <div class="row">
         <div class="grow">
-          <div class="eyebrow">SATIŞ RAPORU</div>
-          <div class="store" id="store">Mağaza</div>
+          <div class="eyebrow" id="eyebrow">Marka Saatçilik · Satış raporu</div>
+          <label class="storesel" id="storesel">
+            <span class="store" id="store">Mağaza</span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <span class="sdots" id="sdots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <select id="store-pick" aria-label="Mağaza seçimi"></select>
+          </label>
           <div class="status"><span class="dot" id="dot"></span><span id="updated">—</span></div>
         </div>
         <button class="iconbtn" id="refresh" aria-label="Yenile">
@@ -303,28 +326,30 @@
       <div class="tabs" role="tablist">
         <span class="pill" id="pill"></span>
         <button role="tab" data-p="today" aria-selected="true">Bugün</button>
-        <button role="tab" data-p="week" aria-selected="false">Hafta</button>
-        <button role="tab" data-p="month" aria-selected="false">Ay</button>
-        <button role="tab" data-p="year" aria-selected="false">Yıl</button>
-        <button role="tab" data-p="range" aria-selected="false">Tarih</button>
-        <button role="tab" data-p="online" aria-selected="false">Online</button>
+        <button role="tab" data-p="yesterday" aria-selected="false">Dün</button>
+        <button role="tab" data-p="week" aria-selected="false" aria-label="Bu hafta">Hafta</button>
+        <button role="tab" data-p="month" aria-selected="false" aria-label="Bu ay">Ay</button>
+        <button role="tab" data-p="year" aria-selected="false" aria-label="Bu yıl">Yıl</button>
+        <button role="tab" data-p="range" aria-selected="false" aria-label="Tarih aralığı">Tarih</button>
       </div>
       <div class="banner" id="banner" role="status"></div>
     </header>
 
-    <div id="content">
-      <div class="card range" id="rangecard" hidden>
-        <div class="dates">
-          <div><label for="r-from">Başlangıç</label><input type="date" id="r-from"></div>
-          <div><label for="r-to">Bitiş</label><input type="date" id="r-to"></div>
-        </div>
-        <div class="quick">
-          <button data-q="yesterday">Dün</button>
-          <button data-q="7" aria-label="Son 7 gün">7 gün</button>
-          <button data-q="30" aria-label="Son 30 gün">30 gün</button>
-          <button data-q="lastmonth">Geçen ay</button>
-        </div>
+    <!-- Tarih aralığı: üç görünümde de ortak -->
+    <div class="card range" id="rangecard" hidden>
+      <div class="dates">
+        <div><label for="r-from">Başlangıç</label><input type="date" id="r-from"></div>
+        <div><label for="r-to">Bitiş</label><input type="date" id="r-to"></div>
       </div>
+      <div class="quick">
+        <button data-q="7" aria-label="Son 7 gün">7 gün</button>
+        <button data-q="30" aria-label="Son 30 gün">30 gün</button>
+        <button data-q="lastmonth">Geçen ay</button>
+        <button data-q="lastyear">Geçen yıl</button>
+      </div>
+    </div>
+
+    <div id="content">
 
       <div class="hero">
         <div class="period" id="p-range"></div>
@@ -387,28 +412,11 @@
 
     <!-- ===== Online (Ticimax) ===== -->
     <div id="online" hidden>
-      <div class="card range">
-        <div class="seg" id="on-mode" role="group" aria-label="Dönem türü">
-          <button data-m="ay">Ay</button><button data-m="yil">Yıl</button><button data-m="aralik">Tarih aralığı</button>
-        </div>
-        <div class="dates on-row" id="on-ay-box">
-          <div><label for="on-ay">Ay</label><select id="on-ay"></select></div>
-          <div><div class="hint" id="on-ay-hint" style="padding-top:30px"></div></div>
-        </div>
-        <div class="on-row" id="on-yil-box" hidden><label for="on-yil">Yıl</label><select id="on-yil"></select></div>
-        <div class="dates on-row" id="on-aralik-box" hidden>
-          <div><label for="on-from">Başlangıç</label><input type="date" id="on-from"></div>
-          <div><label for="on-to">Bitiş</label><input type="date" id="on-to"></div>
-        </div>
-        <div class="dates on-row">
+      <div class="card range on-filters">
+        <div class="dates">
           <div><label for="on-marka">Marka</label><select id="on-marka"></select></div>
           <div><label for="on-kanal">Pazaryeri</label><select id="on-kanal"></select></div>
         </div>
-      </div>
-
-      <div class="card on-pull">
-        <div class="txt" id="on-pull-msg">—</div>
-        <button id="on-pull">Şimdi çek</button>
       </div>
 
       <div class="hero">
@@ -421,6 +429,11 @@
         <div class="kpi"><div class="k">Sipariş</div><div class="v" id="on-orders">—</div></div>
         <div class="kpi"><div class="k">Ortalama sipariş</div><div class="v" id="on-avg">—</div></div>
         <div class="kpi"><div class="k">İptal / iade</div><div class="v" id="on-cancel">—</div></div>
+      </div>
+
+      <div class="card on-pull">
+        <div class="txt" id="on-pull-msg">—</div>
+        <button id="on-pull">Şimdi çek</button>
       </div>
 
       <div class="card">
@@ -442,16 +455,47 @@
 
       <p class="foot" id="on-foot">Kaynak: Ticimax</p>
     </div>
+
+    <!-- ===== Tümü: mağaza + online ===== -->
+    <div id="all" hidden>
+      <div class="hero">
+        <div class="period" id="a-period">—</div>
+        <div class="big" id="a-gross">—</div>
+        <div class="sub" id="a-sub"></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Satılan adet</div><div class="v" id="a-qty">—</div></div>
+        <div class="kpi"><div class="k">Fiş + sipariş</div><div class="v" id="a-n">—</div></div>
+        <div class="kpi"><div class="k" id="a-store-k">Mağaza</div><div class="v" id="a-store">—</div></div>
+        <div class="kpi"><div class="k">Online</div><div class="v" id="a-online">—</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>Mağaza / Online</h2></div>
+        <div id="a-split"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>Markalar</h2><span class="meta" id="a-brands-meta"></span></div>
+        <div class="keys"><span><i></i>Mağaza</span><span><i class="o"></i>Online</span><span style="color:var(--ink3)">adete göre</span></div>
+        <div class="list" id="a-brands"></div>
+        <button class="more" id="a-brands-more" hidden>Tüm markaları göster</button>
+      </div>
+
+      <p class="foot" id="a-foot">Mağaza: Nebim V3 · Online: Ticimax · KDV dahil · iade/iptal düşülmüş</p>
+    </div>
   </section>
 </div>
 
 <script>
 'use strict';
 (() => {
-  const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab';
+  const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
-  const TABS = ['today', 'week', 'month', 'year', 'range', 'online'];
+  // Dönem sekmeleri (üç görünümde de aynı) ve mağaza seçimi (başlıkta)
+  const TABS = ['today', 'yesterday', 'week', 'month', 'year', 'range'];
+  const SHOPS = ['magaza', 'online', 'tumu'];
 
   const $ = (id) => document.getElementById(id);
   const el = (tag, attrs = {}, ...kids) => {
@@ -475,7 +519,10 @@
   const dLong = (s) => { const d = pd(s); return `${d.getDate()} ${MON_LONG[d.getMonth()]} ${d.getFullYear()} ${DOW[d.getDay()]}`; };
 
   let cfg = null, data = null, tab = localStorage.getItem(LS_TAB) || 'today', etag = null, loading = false;
+  let shop = localStorage.getItem(LS_SHOP) || 'magaza';
+  if (tab === 'online') { tab = 'month'; shop = 'online'; }   // önceki sürümde Online bir sekmeydi
   if (!TABS.includes(tab)) tab = 'today';
+  if (!SHOPS.includes(shop)) shop = 'magaza';
   let showAllProducts = false;
 
   // ---------- Ayarlar ----------
@@ -671,8 +718,7 @@
       const d = await fetchData();
       if (d) { data = d; localStorage.setItem(LS_DATA, JSON.stringify(d)); render(); }
       else updateStamp();
-      if (tab === 'range') await loadRange(true);   // içinde bulunulan ayı da tazele
-      if (tab === 'online') await loadOnline(true);
+      if (needsLoad()) await loadView(true);   // geçmiş ay / online dosyaları: içinde bulunulan ayı da tazele
       setBanner('');
     } catch (e) {
       if (throwErr) throw e;
@@ -726,7 +772,7 @@
   function ageMin() { return data ? (Date.now() - Date.parse(data.generatedAt)) / 60000 : Infinity; }
   function renderBanner() {
     let m = errorMsg;
-    if (!m && data && ageMin() > STALE_MIN) m = `Veri ${ageText(ageMin())} önce güncellendi. Mağaza bilgisayarı kapalı ya da internete bağlı olmayabilir.`;
+    if (!m && data && shop !== 'online' && ageMin() > STALE_MIN) m = `Mağaza verisi ${ageText(ageMin())} önce güncellendi. Mağaza bilgisayarı kapalı ya da internete bağlı olmayabilir.`;
     $('banner').textContent = m; $('banner').classList.toggle('show', !!m);
   }
   function ageText(min) {
@@ -735,25 +781,72 @@
     if (min < 60 * 24) return `${Math.round(min / 60)} saat`;
     return `${Math.round(min / 1440)} gün`;
   }
+  // Durum satırı: seçili görünümün verisi ne zaman geldi (mağaza: Nebim 5 dakikada bir; online: Ticimax günde iki kez / Şimdi çek)
+  const hm = (d) => d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  function onlineStamp() {
+    if (!onIndex || !onIndex.generatedAt) return 'Online —';
+    const g = new Date(onIndex.generatedAt);
+    return `Online ${ymdL(g) === (data ? data.today : ymdL(new Date())) ? hm(g) : `${g.getDate()} ${MON[g.getMonth()]} ${hm(g)}`}`;
+  }
   function updateStamp() {
     if (!data) return;
-    const g = new Date(data.generatedAt), age = ageMin();
-    $('updated').textContent = `${age > STALE_MIN ? 'Güncel değil' : 'Güncel'} · ${g.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` +
-      (age >= 1 ? ` (${ageText(age)} önce)` : ' (şimdi)');
-    $('dot').classList.toggle('stale', age > STALE_MIN);
+    const g = new Date(data.generatedAt), age = ageMin(), stale = age > STALE_MIN;
+    const ago = age >= 1 ? ` (${ageText(age)} önce)` : ' (şimdi)';
+    let t;
+    if (shop === 'online') t = `${onlineStamp()} · ${onIndex ? 'Ticimax' : 'yükleniyor'}`;
+    else if (shop === 'tumu') t = `Mağaza ${hm(g)} · ${onlineStamp()}`;
+    else t = `${stale ? 'Güncel değil' : 'Güncel'} · ${hm(g)}${ago}`;
+    $('updated').textContent = t;
+    $('dot').classList.toggle('stale', shop !== 'online' && stale);
+    $('dot').hidden = shop === 'online';
     renderBanner();
   }
 
-  // ---------- Sekmeler ----------
+  // ---------- Mağaza seçimi (başlık) ----------
+  function shopName(s) {
+    if (s === 'online') return 'Online Mağaza';
+    if (s === 'tumu') return 'Tümü';
+    const n = (data && data.store && data.store.name) || 'Mağaza';
+    return n.replace(/^marka\s+saat(çilik|cilik)?\s+/i, '') || n;   // "Marka Saat Çorlu Mağaza" -> "Çorlu Mağaza"
+  }
+  function renderShop() {
+    const sel = $('store-pick');
+    if (sel.options.length !== SHOPS.length || sel.options[0].text !== shopName('magaza')) {
+      sel.replaceChildren(...SHOPS.map((s) => el('option', { value: s, text: shopName(s) })));
+    }
+    sel.value = shop;
+    $('store').textContent = shopName(shop);
+    [...$('sdots').children].forEach((d, i) => d.classList.toggle('on', SHOPS[i] === shop));
+    document.title = `${shopName(shop)} · Satış`;
+  }
+  function setShop(s) {
+    if (!SHOPS.includes(s) || s === shop) return;
+    shop = s; localStorage.setItem(LS_SHOP, shop); showAllProducts = false; render(true); scrollTo(0, 0);
+  }
+  $('store-pick').onchange = () => setShop($('store-pick').value);
+  (() => {   // başlıkta sağa/sola kaydırınca sıradaki mağaza
+    let sx = 0, sy = 0, on = false;
+    const a = $('storesel');
+    a.addEventListener('touchstart', (e) => { on = e.touches.length === 1; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    a.addEventListener('touchend', (e) => {
+      if (!on) return; on = false;
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      e.preventDefault();   // kaydırma seçim listesini açmasın
+      const i = (SHOPS.indexOf(shop) + (dx < 0 ? 1 : -1) + SHOPS.length) % SHOPS.length;
+      setShop(SHOPS[i]);
+    });
+  })();
+
+  // ---------- Dönem sekmeleri ----------
   function placePill() { $('pill').style.transform = `translateX(${TABS.indexOf(tab) * 100}%)`; }
-  document.querySelectorAll('.tabs button').forEach((b) => {
-    b.onclick = () => {
-      if (tab === b.dataset.p) return;
-      tab = b.dataset.p; localStorage.setItem(LS_TAB, tab); showAllProducts = false; render(true);
-    };
-  });
+  function setTab(t) {
+    if (!TABS.includes(t) || t === tab) return;
+    tab = t; localStorage.setItem(LS_TAB, tab); showAllProducts = false; receiptLimit = 30; onLimit = 30; onAllBrands = false; allBrandsAll = false; render(true);
+  }
+  document.querySelectorAll('.tabs button').forEach((b) => { b.onclick = () => setTab(b.dataset.p); });
   // Yatay kaydırmayla sekme değiştir (yalnızca içerik alanında; grafik ve tablo hariç)
-  for (const area of [$('content'), $('online')]) {
+  for (const area of [$('content'), $('online'), $('all')]) {
     let sx = 0, sy = 0, on = false;
     area.addEventListener('touchstart', (e) => {
       on = e.touches.length === 1 && !e.target.closest('.chart, .tablewrap, select, input');
@@ -765,7 +858,7 @@
       if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
       const i = TABS.indexOf(tab) + (dx < 0 ? 1 : -1);
       if (i < 0 || i >= TABS.length) return;
-      tab = TABS[i]; localStorage.setItem(LS_TAB, tab); showAllProducts = false; render(true);
+      setTab(TABS[i]);
     }, { passive: true });
   }
 
@@ -785,7 +878,7 @@
   const PAY = { K: 'Kredi kartı', N: 'Nakit', B: 'Banka (havale/EFT)', M: 'Mobil ödeme', H: 'Hediye kartı', C: 'Kredi çeki', D: 'Diğer', A: 'Açık hesap (taksit)' };
   const payLabel = (pay) => (pay && pay.length ? pay.map(([c]) => PAY[c] || c).join(' + ') : '');
   const monthCache = new Map();
-  let rangeP = null, rangeReq = 0, receiptLimit = 30;
+  let receiptLimit = 30, allBrandsAll = false;
   const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
   const ymdL = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const addD = (s, n) => { const d = pd(s); return ymdL(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); };
@@ -796,21 +889,117 @@
     const y = addD(today, -1);
     $('r-from').value = (r && r.from) || y; $('r-to').value = (r && r.to) || y;
     $('r-from').max = $('r-to').max = today;
-    const first = data && data.historyMonths && data.historyMonths[0];
-    if (first) $('r-from').min = $('r-to').min = `${first}-01`;
   }
-  $('r-from').addEventListener('change', () => loadRange());
-  $('r-to').addEventListener('change', () => loadRange());
+  // En eski seçilebilir gün: görünümün verisinin başladığı ay (mağaza: Nebim geçmişi, online: Ticimax yedeği)
+  function rangeMin() {
+    const h = data && data.historyMonths && data.historyMonths[0];
+    const o = onIndex && onIndex.aylar && onIndex.aylar[0];
+    const m = shop === 'magaza' ? h : shop === 'online' ? o : [h, o].filter(Boolean).sort()[0];
+    $('r-from').min = $('r-to').min = m ? `${m}-01` : '';
+  }
+  function rangeChanged() {
+    let a = $('r-from').value, b = $('r-to').value;
+    if (!a || !b) return;
+    if (a > b) { [a, b] = [b, a]; $('r-from').value = a; $('r-to').value = b; }
+    localStorage.setItem(LS_RANGE, JSON.stringify({ from: a, to: b }));
+    receiptLimit = 30; onLimit = 30; onAllBrands = false; allBrandsAll = false;
+    render();
+  }
+  $('r-from').addEventListener('change', rangeChanged);
+  $('r-to').addEventListener('change', rangeChanged);
   document.querySelectorAll('.quick button').forEach((b) => {
     b.onclick = () => {
-      const today = data.today, q = b.dataset.q;
+      const today = data.today, q = b.dataset.q, d = pd(today);
       let a, z;
-      if (q === 'yesterday') { a = z = addD(today, -1); }
-      else if (q === 'lastmonth') { const d = pd(today); a = ymdL(new Date(d.getFullYear(), d.getMonth() - 1, 1)); z = ymdL(new Date(d.getFullYear(), d.getMonth(), 0)); }
+      if (q === 'lastmonth') { a = ymdL(new Date(d.getFullYear(), d.getMonth() - 1, 1)); z = ymdL(new Date(d.getFullYear(), d.getMonth(), 0)); }
+      else if (q === 'lastyear') { a = `${d.getFullYear() - 1}-01-01`; z = `${d.getFullYear() - 1}-12-31`; }
       else { a = addD(today, -(Number(q) - 1)); z = today; }
-      $('r-from').value = a; $('r-to').value = z; loadRange();
+      $('r-from').value = a; $('r-to').value = z; rangeChanged();
     };
   });
+
+  // Seçili dönemin tarihleri: Bugün/Hafta/Ay/Yıl mağaza raporuyla aynı sınırlar, Dün ve Tarih buradan.
+  function periodRange(t = tab) {
+    const today = data.today;
+    if (t === 'yesterday') { const y = addD(today, -1); return { from: y, to: y, label: 'Dün' }; }
+    if (t === 'range') {
+      if (!$('r-from').value) initRange();
+      const a = $('r-from').value, b = $('r-to').value;
+      const days = Math.round((pd(b) - pd(a)) / 864e5) + 1;
+      const B = pd(b), monthEnd = ymdL(new Date(B.getFullYear(), B.getMonth() + 1, 0));
+      let label = a === b ? 'Seçilen gün' : `Seçilen ${days} gün`;
+      if (a.slice(5) === '01-01' && b.slice(5) === '12-31' && a.slice(0, 4) === b.slice(0, 4)) label = `${a.slice(0, 4)} yılı`;
+      else if (a.slice(8) === '01' && a.slice(0, 7) === b.slice(0, 7) && b === monthEnd) label = `${MON_LONG[B.getMonth()]} ${B.getFullYear()}`;
+      return { from: a, to: b, label };
+    }
+    const p = data.periods[t];
+    return { from: p.from, to: p.to, label: p.label };
+  }
+  const rangeText = (rg) => (rg.from === rg.to ? dLong(rg.from) : `${dShort(rg.from)} – ${dShort(rg.to)}${rg.from.slice(0, 4) !== rg.to.slice(0, 4) || rg.to.slice(0, 4) !== data.today.slice(0, 4) ? ' ' + rg.to.slice(0, 4) : ''}`);
+
+  // ---------- Veri yükleme: mağaza geçmişi (history/) ve online (online/) ay dosyaları ----------
+  const storeCache = new Map();          // "from|to" -> aggregate sonucu
+  const onlineCache = new Map();         // "from|to" -> o tarihlerdeki online siparişler
+  let viewReq = 0, triedKey = '', viewBusy = false;
+  const needsStore = () => shop === 'tumu' || (shop === 'magaza' && (tab === 'yesterday' || tab === 'range'));
+  const needsOnline = () => shop !== 'magaza';
+  const needsLoad = () => !!data && (needsStore() || needsOnline());
+  const viewKey = () => { const rg = periodRange(); return `${shop}|${rg.from}|${rg.to}`; };
+  function viewReady() {
+    const rg = periodRange(), k = `${rg.from}|${rg.to}`;
+    return (!needsStore() || storeCache.has(k)) && (!needsOnline() || (onIndex && onlineCache.has(k)));
+  }
+  async function loadStore(a, b, force) {
+    const k = `${a}|${b}`;
+    if (!force && storeCache.has(k)) return storeCache.get(k);
+    const cur = data.today.slice(0, 7), months = monthsBetween(a, b), files = [];
+    for (let i = 0; i < months.length; i += 6) {   // en fazla 6 istek aynı anda
+      files.push(...await Promise.all(months.slice(i, i + 6).map((m) => loadMonth(m, force && m === cur))));
+    }
+    const P = aggregate(files, a, b);
+    storeCache.set(k, P);
+    return P;
+  }
+  async function loadOnlineRange(a, b, force) {
+    const k = `${a}|${b}`;
+    if (!onIndex || force) {
+      const idx = await fetchFile('online/index.json');
+      onIndex = idx || { aylar: [] };
+      if (force) { onlineCache.clear(); const cur = onIndex.aylar[onIndex.aylar.length - 1]; if (cur) onMonthCache.delete(cur); }
+    }
+    if (onlineCache.has(k)) return onlineCache.get(k);
+    const want = onIndex.aylar.filter((m) => m >= a.slice(0, 7) && m <= b.slice(0, 7)), files = [];
+    for (let i = 0; i < want.length; i += 6) {
+      files.push(...await Promise.all(want.slice(i, i + 6).map(async (m) => {
+        if (onMonthCache.has(m)) return onMonthCache.get(m);
+        const f = (await fetchFile(`online/${m}.json`)) || { s: [] };
+        onMonthCache.set(m, f); return f;
+      })));
+    }
+    const orders = [];
+    for (const f of files) for (const s of f.s) if (s[2] >= a && s[2] <= b) orders.push(s);
+    onlineCache.set(k, orders);
+    return orders;
+  }
+  // Seçili görünüm için gereken dosyaları getirir, sonra yeniden çizer.
+  async function loadView(force) {
+    if (!data || (!cfg && !localTest)) return;
+    const req = ++viewReq, rg = periodRange(), area = shopArea();
+    triedKey = viewKey();
+    if (force) storeCache.clear();
+    area.classList.add('loading'); viewBusy = true;
+    try {
+      if (needsStore()) await loadStore(rg.from, rg.to, force);
+      if (needsOnline()) await loadOnlineRange(rg.from, rg.to, force);
+      if (req === viewReq && !errorMsg.startsWith('⚠')) setBanner('');
+    } catch (e) {
+      if (req === viewReq) setBanner(`⚠ ${e.message}`);
+    } finally {
+      if (req === viewReq) { area.classList.remove('loading'); viewBusy = false; }
+    }
+    if (req === viewReq) render();
+  }
+  const shopArea = () => (shop === 'online' ? $('online') : shop === 'tumu' ? $('all') : $('content'));
 
   function monthsBetween(a, b) {
     const out = []; let d = new Date(pd(a).getFullYear(), pd(a).getMonth(), 1); const end = pd(b);
@@ -823,30 +1012,6 @@
     const f = (await fetchFile(`history/${m}.json`)) || { items: {}, receipts: [] };
     monthCache.set(m, f);
     return f;
-  }
-  async function loadRange(refreshCurrent) {
-    if (!data) return;
-    let a = $('r-from').value, b = $('r-to').value;
-    if (!a || !b) return;
-    if (a > b) { [a, b] = [b, a]; $('r-from').value = a; $('r-to').value = b; }
-    localStorage.setItem(LS_RANGE, JSON.stringify({ from: a, to: b }));
-    const req = ++rangeReq;
-    $('content').classList.add('loading');
-    try {
-      const cur = data.today.slice(0, 7), months = monthsBetween(a, b), files = [];
-      for (let i = 0; i < months.length; i += 6) {   // en fazla 6 istek aynı anda
-        files.push(...await Promise.all(months.slice(i, i + 6).map((m) => loadMonth(m, refreshCurrent && m === cur))));
-      }
-      if (req !== rangeReq) return;
-      rangeP = aggregate(files, a, b);
-      receiptLimit = 30;
-      if (!errorMsg.startsWith('⚠')) setBanner('');
-    } catch (e) {
-      if (req === rangeReq) setBanner(`⚠ ${e.message}`);
-    } finally {
-      if (req === rangeReq) $('content').classList.remove('loading');
-    }
-    if (req === rangeReq && tab === 'range') render();
   }
 
   function groupBy(rows, keyFn, extra) {
@@ -919,34 +1084,46 @@
     };
   }
 
-  const currentP = () => (tab === 'range' ? rangeP : data && data.periods[tab]);
+  // Mağaza görünümünün dönem verisi: Bugün/Hafta/Ay/Yıl hazır rapordan, Dün ve Tarih geçmiş ay dosyalarından.
+  function currentP() {
+    if (!data) return null;
+    if (tab !== 'yesterday' && tab !== 'range') return data.periods[tab];
+    const rg = periodRange(), P = storeCache.get(`${rg.from}|${rg.to}`);
+    return P ? { ...P, label: rg.label } : null;
+  }
 
   // ---------- Çizim ----------
   function render(animate) {
     if (!data) return;
     document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.p === tab)));
     placePill();
-    $('store').textContent = data.store && data.store.name ? data.store.name : 'Mağaza';
+    renderShop();
     updateStamp();
-    const isOnline = tab === 'online';
-    $('content').hidden = isOnline; $('online').hidden = !isOnline;
-    if (isOnline) {
-      if (!onIndex) { $('on-period').textContent = 'Yükleniyor…'; loadOnline(); }
-      else renderOnline();
-      if (pullPending() && !pullTimer) pullCheck();
-      if (animate) { const c = $('online'); c.classList.remove('fade'); void c.offsetWidth; c.classList.add('fade'); }
-      return;
-    }
     $('rangecard').hidden = tab !== 'range';
-    if (tab === 'range' && !rangeP) {
-      if (!$('r-from').value) initRange();
-      $('p-range').textContent = 'Yükleniyor…';
-      loadRange();
+    if (tab === 'range') { if (!$('r-from').value) initRange(); rangeMin(); }
+    $('content').hidden = shop !== 'magaza'; $('online').hidden = shop !== 'online'; $('all').hidden = shop !== 'tumu';
+    const area = shopArea();
+    if (animate) { area.classList.remove('fade'); void area.offsetWidth; area.classList.add('fade'); }
+
+    // Gereken dosyalar henüz gelmediyse getir (aynı görünüm için bir kez; hata olursa yenileyince yeniden denenir)
+    if (needsLoad() && !viewReady()) {
+      const loadingText = viewBusy || triedKey !== viewKey() ? 'Yükleniyor…' : 'Veri alınamadı · yenilemek için aşağı çekin';
+      if (shop === 'online') $('on-period').textContent = loadingText;
+      else if (shop === 'tumu') $('a-period').textContent = loadingText;
+      else $('p-range').textContent = loadingText;
+      if (triedKey !== viewKey()) loadView();
       return;
     }
+    if (shop === 'online') {
+      renderOnline();
+      if (pullPending() && !pullTimer) pullCheck();
+      return;
+    }
+    if (shop === 'tumu') { renderAll(); return; }
+
     const P = currentP(), T = P.totals;
 
-    $('p-range').textContent = P.from === P.to ? `${P.label} · ${dLong(P.from)}` : `${P.label} · ${dShort(P.from)} – ${dShort(P.to)}`;
+    $('p-range').textContent = `${P.label} · ${P.from === P.to ? dLong(P.from) : `${dShort(P.from)} – ${dShort(P.to)}`}`;
     $('p-gross').replaceChildren(document.createTextNode(nf0.format(Math.round(T.gross))), el('small', { text: '₺' }));
     $('p-net').textContent = `KDV hariç ${tl(T.net)}`;
     $('t-qty').textContent = qty(T.qty);
@@ -983,9 +1160,7 @@
       renderList($('categories'), P.categories, {});
     }
     renderProcess(P);
-    if (tab === 'range') renderReceipts(P); else renderRecent();
-
-    if (animate) { const c = $('content'); c.classList.remove('fade'); void c.offsetWidth; c.classList.add('fade'); }
+    if (P._receipts) renderReceipts(P); else renderRecent();
   }
   $('products-more').onclick = () => { showAllProducts = true; render(); };
 
@@ -1097,14 +1272,12 @@
   const LS_ON = 'nm.online';
   const NO_BRAND = '(Markasız)';
   const KANAL_COLOR = { 'Web sitesi': 'var(--accent)', 'Trendyol': 'var(--accent2)', 'Hepsiburada': 'var(--c3)', 'n11': 'var(--c4)' };
-  let onIndex = null, onState = null, onP = null, onReq = 0, onLimit = 30, onAllBrands = false;
+  let onIndex = null, onState = null, onLimit = 30, onAllBrands = false;
   const onMonthCache = new Map();
 
-  function onDefaults() {
+  function onDefaults() {   // dönem artık üstteki sekmelerden; burada yalnızca marka / pazaryeri süzgeci
     let s = null; try { s = JSON.parse(localStorage.getItem(LS_ON)); } catch { s = null; }
-    const today = data ? data.today : ymdL(new Date());
-    const last = onIndex && onIndex.aylar.length ? onIndex.aylar[onIndex.aylar.length - 1] : today.slice(0, 7);
-    return Object.assign({ mode: 'ay', ay: last, yil: last.slice(0, 4), from: addD(today, -29), to: today, marka: '', kanal: '' }, s || {});
+    return { marka: (s && s.marka) || '', kanal: (s && s.kanal) || '' };
   }
   const saveOn = () => localStorage.setItem(LS_ON, JSON.stringify(onState));
 
@@ -1115,66 +1288,13 @@
     if (current && ![...sel.options].some((o) => o.value === current)) sel.append(el('option', { value: current, text: current }));
     sel.value = current || '';
   }
-  const ayAdi = (m) => `${MON_LONG[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`;
-
-  function onMonthsNeeded() {
-    const have = onIndex ? onIndex.aylar : [];
-    if (onState.mode === 'ay') return have.includes(onState.ay) ? [onState.ay] : [];
-    if (onState.mode === 'yil') return have.filter((m) => m.startsWith(onState.yil));
-    const a = onState.from.slice(0, 7), b = onState.to.slice(0, 7);
-    return have.filter((m) => m >= a && m <= b);
-  }
-  function onRange() {
-    if (onState.mode === 'ay') { const d = pd(onState.ay + '-01'); return { from: onState.ay + '-01', to: ymdL(new Date(d.getFullYear(), d.getMonth() + 1, 0)), label: ayAdi(onState.ay) }; }
-    if (onState.mode === 'yil') return { from: `${onState.yil}-01-01`, to: `${onState.yil}-12-31`, label: `${onState.yil} yılı` };
-    const [a, b] = onState.from <= onState.to ? [onState.from, onState.to] : [onState.to, onState.from];
-    return { from: a, to: b, label: a === b ? dLong(a) : `${dShort(a)} – ${dShort(b)} ${b.slice(0, 4)}` };
-  }
-
-  async function loadOnline(force) {
-    if (!cfg && !localTest) return;
-    const req = ++onReq;
-    $('online').classList.add('loading');
-    try {
-      if (!onIndex || force) {
-        const idx = await fetchFile('online/index.json');
-        if (req !== onReq) return;
-        onIndex = idx || { aylar: [] };
-        if (force) { const cur = onIndex.aylar[onIndex.aylar.length - 1]; if (cur) onMonthCache.delete(cur); }
-      }
-      if (!onState) onState = onDefaults();
-      const months = onMonthsNeeded();
-      const files = [];
-      for (let i = 0; i < months.length; i += 6) {
-        files.push(...await Promise.all(months.slice(i, i + 6).map(async (m) => {
-          if (onMonthCache.has(m)) return onMonthCache.get(m);
-          const f = (await fetchFile(`online/${m}.json`)) || { s: [] };
-          onMonthCache.set(m, f); return f;
-        })));
-      }
-      if (req !== onReq) return;
-      const rg = onRange();
-      const orders = [];
-      for (const f of files) for (const s of f.s) if (s[2] >= rg.from && s[2] <= rg.to) orders.push(s);
-      onP = { rg, orders };
-      onLimit = 30; onAllBrands = false;
-      if (!errorMsg.startsWith('⚠')) setBanner('');
-    } catch (e) {
-      if (req === onReq) setBanner(`⚠ ${e.message}`);
-    } finally {
-      if (req === onReq) $('online').classList.remove('loading');
-    }
-    if (req === onReq && tab === 'online') renderOnline();
+  // Seçili dönemin online siparişleri (yükleme loadView'de)
+  function onlineP() {
+    const rg = periodRange(), orders = onlineCache.get(`${rg.from}|${rg.to}`);
+    return orders ? { rg, orders } : null;
   }
 
   // Filtre denetimleri
-  document.querySelectorAll('#on-mode button').forEach((b) => {
-    b.onclick = () => { onState.mode = b.dataset.m; saveOn(); loadOnline(); };
-  });
-  $('on-ay').onchange = () => { onState.ay = $('on-ay').value; saveOn(); loadOnline(); };
-  $('on-yil').onchange = () => { onState.yil = $('on-yil').value; saveOn(); loadOnline(); };
-  $('on-from').onchange = () => { if ($('on-from').value) { onState.from = $('on-from').value; saveOn(); loadOnline(); } };
-  $('on-to').onchange = () => { if ($('on-to').value) { onState.to = $('on-to').value; saveOn(); loadOnline(); } };
   $('on-marka').onchange = () => { onState.marka = $('on-marka').value; saveOn(); onLimit = 30; renderOnline(); };
   $('on-kanal').onchange = () => { onState.kanal = $('on-kanal').value; saveOn(); onLimit = 30; renderOnline(); };
   $('on-more').onclick = () => { onLimit += 30; renderOnline(); };
@@ -1208,7 +1328,7 @@
       localStorage.removeItem(LS_PULL);
       const o = c.ozet || {};
       pullLast = `✓ Çekildi <b>${hhmm(c.bitti)}</b> · ${o.yeni || 0} yeni, ${o.guncel || 0} güncellenen sipariş`;
-      await loadOnline(true);
+      if (needsOnline()) await loadView(true); else { onIndex = null; onlineCache.clear(); onMonthCache.clear(); }
       pullUi(pullLast); return;
     }
     if (c && c.istek >= p.no && c.durum === 'hata') {
@@ -1281,15 +1401,6 @@
     if (!onState) onState = onDefaults();
     if (!pullPending()) pullUi(pullLast);
     const aylar = onIndex ? onIndex.aylar : [];
-    // Dönem denetimleri
-    document.querySelectorAll('#on-mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === onState.mode)));
-    $('on-ay-box').hidden = onState.mode !== 'ay'; $('on-yil-box').hidden = onState.mode !== 'yil'; $('on-aralik-box').hidden = onState.mode !== 'aralik';
-    fillSelect($('on-ay'), [...aylar].reverse().map((m) => ({ value: m, text: ayAdi(m) })), onState.ay);
-    fillSelect($('on-yil'), [...new Set(aylar.map((m) => m.slice(0, 4)))].reverse(), onState.yil);
-    $('on-from').value = onState.from; $('on-to').value = onState.to;
-    if (aylar.length) { $('on-from').min = $('on-to').min = `${aylar[0]}-01`; }
-    $('on-ay-hint').textContent = aylar.length ? `Yedekte ${aylar.length} ay var` : '';
-
     if (!onIndex || !aylar.length) {
       $('on-period').textContent = 'Online veri yok';
       $('on-gross').replaceChildren(document.createTextNode('—'));
@@ -1299,6 +1410,7 @@
       $('on-more').hidden = $('on-brands-more').hidden = true;
       return;
     }
+    const onP = onlineP();
     if (!onP) return;
     // Marka / pazaryeri seçenekleri: dönemdeki tüm siparişlerden
     const allBrands = new Set(), allCh = new Set();
@@ -1309,7 +1421,7 @@
 
     const A = onAggregate(onP.orders), T = A.T;
     const filt = [onState.marka, onState.kanal].filter(Boolean).join(' · ');
-    $('on-period').textContent = `Online · ${onP.rg.label}${filt ? ' · ' + filt : ''}`;
+    $('on-period').textContent = `${onP.rg.label} · ${rangeText(onP.rg)}${filt ? ' · ' + filt : ''}`;
     $('on-gross').replaceChildren(document.createTextNode(nf0.format(Math.round(T.tutar))), el('small', { text: '₺' }));
     $('on-sub').textContent = `KDV dahil · iptal/iade hariç${T.odenmedi ? ` · ${T.odenmedi} ödenmemiş deneme sayılmadı` : ''}`;
     $('on-qty').textContent = qty(T.adet);
@@ -1372,9 +1484,86 @@
       (g ? ` · güncelleme ${g.toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '');
   }
 
+  // ---------- Tümü: mağaza (Nebim) + online (Ticimax) ----------
+  // Marka adları iki kaynakta aynı; büyük/küçük harf ve boşluk farkı birleştirilir ("CASIO" = "Casio").
+  const brandKey = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('tr-TR');
+  function allAggregate(P, orders) {
+    const m = new Map();
+    const add = (name, general, side, q, g) => {
+      const k = general ? '\u0000genel' : brandKey(name);
+      const b = m.get(k) || { name, general, sq: 0, oq: 0, sg: 0, og: 0 };
+      if (side === 's') { b.sq += q; b.sg += g; } else { b.oq += q; b.og += g; }
+      m.set(k, b);
+    };
+    // Mağaza: iadeler eksi satır olarak zaten düşülü; kodsuz kalemler (SAAT, TAMİR, PİL…) ayrı satırda
+    for (const x of P._lines) add(x.it === 1 ? (x.brand || NO_BRAND) : GENERAL, x.it !== 1, 's', x.qty, x.gross);
+    // Online: iptal/iade ve ödenmemiş siparişler, iptal satırlar sayılmaz (Online görünümüyle aynı kural)
+    let onOrders = 0;
+    for (const s of orders) {
+      const [, , , , , iptal, , , lines] = s;
+      if (iptal) continue;
+      let any = false;
+      for (const l of lines) { if (l[5]) continue; any = true; add(l[2] || NO_BRAND, false, 'o', l[3], l[4]); }
+      if (any) onOrders++;
+    }
+    const brands = [...m.values()].map((b) => ({ ...b, sq: r2(b.sq), oq: r2(b.oq), sg: r2(b.sg), og: r2(b.og), q: r2(b.sq + b.oq), g: r2(b.sg + b.og) }))
+      .filter((b) => b.q || b.g)
+      .sort((a, b) => (a.general !== b.general ? (a.general ? 1 : -1) : b.q - a.q || b.g - a.g));
+    const S = { q: P.totals.qty, g: P.totals.gross, n: P.totals.receipts };
+    const O = brands.reduce((t, b) => ({ q: t.q + b.oq, g: t.g + b.og }), { q: 0, g: 0 });
+    return { brands, S, O: { q: r2(O.q), g: r2(O.g), n: onOrders } };
+  }
+
+  function renderAll() {
+    const rg = periodRange(), k = `${rg.from}|${rg.to}`;
+    const P = storeCache.get(k), orders = onlineCache.get(k);
+    if (!P || !orders) return;
+    const A = allAggregate(P, orders), S = A.S, O = A.O, G = r2(S.g + O.g);
+    $('a-period').textContent = `${rg.label} · ${rangeText(rg)}`;
+    $('a-gross').replaceChildren(document.createTextNode(nf0.format(Math.round(G))), el('small', { text: '₺' }));
+    const pct = (x) => (G ? `%${nf0.format((x / G) * 100)}` : '—');
+    $('a-sub').textContent = `Mağaza ${pct(S.g)} · Online ${pct(O.g)} · KDV dahil`;
+    $('a-qty').textContent = qty(S.q + O.q);
+    $('a-n').textContent = nf0.format(S.n + O.n);
+    $('a-store-k').textContent = shopName('magaza');
+    $('a-store').textContent = tl(S.g);
+    $('a-online').textContent = tl(O.g);
+    renderSplit($('a-split'), [
+      { name: shopName('magaza'), gross: S.g, qty: S.q, n: S.n, c: 'var(--accent)' },
+      { name: 'Online', gross: O.g, qty: O.q, n: O.n, c: 'var(--accent2)' },
+    ], (x) => x.c, 'Mağaza ve online ciro dağılımı', (x) => `${qty(x.qty)} adet · ${nf0.format(x.n)} ${x.c === 'var(--accent)' ? 'fiş' : 'sipariş'}`);
+
+    // Markalar: toplam adet (mağaza + online), adete göre
+    const box = $('a-brands'); box.replaceChildren();
+    const named = A.brands.filter((b) => !b.general);
+    $('a-brands-meta').textContent = named.length ? `${named.length} marka` : '';
+    const shown = allBrandsAll ? A.brands : A.brands.slice(0, 15);
+    $('a-brands-more').hidden = allBrandsAll || A.brands.length <= 15;
+    if (!A.brands.length) box.append(el('div', { class: 'empty', text: 'Bu dönemde satış yok.' }));
+    const max = Math.max(1, ...A.brands.map((b) => Math.max(0, b.sq) + Math.max(0, b.oq)));
+    let n = 0;
+    for (const b of shown) {
+      if (!b.general) n++;
+      const parts = [b.sq ? `${qty(b.sq)} mağaza` : '', b.oq ? `${qty(b.oq)} online` : ''].filter(Boolean).join(' + ') || '—';
+      const si = el('i'); si.style.width = `${(Math.max(0, b.sq) / max) * 100}%`;
+      const oi = el('i', { class: 'o' }); oi.style.width = `${(Math.max(0, b.oq) / max) * 100}%`;
+      const name = el('div', { class: 'name' }, document.createTextNode(b.name));
+      if (b.general) name.append(el('span', { class: 'tag', text: 'kodsuz' }));
+      box.append(el('div', { class: 'item' + (b.general ? ' general' : '') },
+        el('div', { class: 'rank', text: b.general ? '–' : String(n) }),
+        el('div', {},
+          el('div', { class: 'top' }, name, el('div', { class: 'val', text: `${qty(b.q)} adet` })),
+          el('div', { class: 'meta' }, el('span', { text: parts }), el('span', { text: tl(b.g) })),
+          el('div', { class: 'track two' }, si, oi))));
+    }
+    const og = onIndex && onIndex.generatedAt ? new Date(onIndex.generatedAt) : null;
+    $('a-foot').textContent = `Mağaza: Nebim V3 · Online: Ticimax${og ? ` (son çekim ${og.toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })})` : ''} · KDV dahil · iade/iptal düşülmüş`;
+  }
+  $('a-brands-more').onclick = () => { allBrandsAll = true; renderAll(); };
+
   // ---------- Grafik (tek seri, SVG) ----------
   function chartSeries(P) {
-    if (tab === 'range') {
+    if (P._lines) {   // Dün ve Tarih: geçmiş ay dosyalarından
       const L = P._lines, R = P._receipts.filter((x) => !x.r);
       const bucket = (keyOf, keys, label, short) => keys.map((k) => {
         const ls = L.filter((x) => keyOf(x) === k);
@@ -1517,7 +1706,7 @@
       el('thead', {}, el('tr', {}, el('th', { text: '' }), el('th', { text: 'Ciro' }), el('th', { text: 'Adet' }), el('th', { text: 'Fiş' }))), tb)));
   }
 
-  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const P = data && currentP(); if (P) renderChart(P); }, 150); });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const P = data && shop === 'magaza' && currentP(); if (P) renderChart(P); }, 150); });
 
   // ---------- Başlangıç ----------
   cfg = loadCfg();
