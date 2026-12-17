@@ -700,6 +700,9 @@
   const LS_RANGE = 'nm.range';
   const GENERAL = 'Genel / Hizmet';
   const PROCESS = { R: 'Peşin satış', RI: 'Taksitli satış' };
+  // Ödeme şekli fişin gerçek ödeme satırlarından gelir (Peşin/Taksitli satış türüdür, ödeme şekli değil).
+  const PAY = { K: 'Kredi kartı', N: 'Nakit', B: 'Banka (havale/EFT)', M: 'Mobil ödeme', H: 'Hediye kartı', C: 'Kredi çeki', D: 'Diğer', A: 'Açık hesap (taksit)' };
+  const payLabel = (pay) => (pay && pay.length ? pay.map(([c]) => PAY[c] || c).join(' + ') : '');
   const monthCache = new Map();
   let rangeP = null, rangeReq = 0, receiptLimit = 30;
   const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
@@ -784,7 +787,7 @@
   function aggregate(files, a, b) {
     const lines = [], receipts = [];
     for (const f of files) {
-      for (const [no, d, t, p, r, ls] of f.receipts) {
+      for (const [no, d, t, p, r, ls, pay] of f.receipts) {
         if (d < a || d > b) continue;
         const rl = [];
         for (const [key, q, g, n] of ls) {
@@ -792,7 +795,7 @@
           const x = { d, t, p, r, it: it[0], ic: it[1], name: it[2], brand: it[3], cat: it[4], gender: it[5], qty: q, gross: g, net: n };
           lines.push(x); rl.push(x);
         }
-        receipts.push({ no, d, t, p, r, lines: rl, gross: r2(rl.reduce((s, x) => s + x.gross, 0)) });
+        receipts.push({ no, d, t, p, r, pay: pay || null, lines: rl, gross: r2(rl.reduce((s, x) => s + x.gross, 0)) });
       }
     }
     const T = { gross: 0, net: 0, qty: 0, returnsAmount: 0, returnsQty: 0, receipts: 0, returnReceipts: 0 };
@@ -807,6 +810,17 @@
     const gName = (x) => (x.it === 1 ? 'Kodlu ürünler' : (x.name || x.ic));
     const groups = groupBy(lines, gName, (x) => ({ name: gName(x), general: x.it !== 1 }));
     const byProcess = groupBy(lines, (x) => x.p, (x) => ({ code: x.p, name: PROCESS[x.p] || x.p }));
+    let byPayment = null;
+    if (receipts.some((rc) => rc.pay)) {
+      const pm = new Map();
+      for (const rc of receipts) {
+        for (const [c, amt] of rc.pay || [['A', rc.gross]]) {
+          const g = pm.get(c) || { code: c, name: PAY[c] || c, gross: 0, receipts: 0 };
+          g.gross += amt; if (!rc.r) g.receipts++; pm.set(c, g);
+        }
+      }
+      byPayment = [...pm.values()].map((g) => ({ ...g, gross: r2(g.gross) })).sort((p, q) => q.gross - p.gross);
+    }
     const cName = (x) => (x.it === 1 ? (x.cat || '(Kategorisiz)') : GENERAL);
     const categories = groupBy(lines, cName, (x) => ({ name: cName(x), general: x.it !== 1 }));
     const genName = (x) => x.gender || '(Belirtilmemiş)';
@@ -816,7 +830,7 @@
     const days = Math.round((pd(b) - pd(a)) / 864e5) + 1;
     return {
       label: a === b ? 'Seçilen gün' : `Seçilen ${days} gün`, from: a, to: b, days, totals: T, prev: null, lastYear: null,
-      byProcess: withShare(byProcess, T.gross, 5), groups: withShare(groups, T.gross, 8), brands: withShare(brands, T.gross, 10),
+      byProcess: withShare(byProcess, T.gross, 5), byPayment, groups: withShare(groups, T.gross, 8), brands: withShare(brands, T.gross, 10),
       products: products.slice(0, 15).map((x) => ({ ...x, share: T.gross ? r2((x.gross / T.gross) * 100) : 0 })),
       brandCount: brands.filter((x) => !x.general).length,
       categories: withShare(categories, T.gross, 8), genders: withShare(genders, coded, 6),
@@ -878,7 +892,7 @@
       renderSplit($('genders'), P.genders, (x) => GENDER_COLOR[x.name] || 'var(--general)', 'Cinsiyet dağılımı');
       renderList($('categories'), P.categories, {});
     }
-    renderProcess(P.byProcess);
+    renderProcess(P);
     if (tab === 'range') renderReceipts(P); else renderRecent();
 
     if (animate) { const c = $('content'); c.classList.remove('fade'); void c.offsetWidth; c.classList.add('fade'); }
@@ -911,8 +925,9 @@
   // Renk varlığa bağlı, sıraya değil: Erkek her zaman mavi, Kadın her zaman turuncu.
   const GENDER_COLOR = { 'Erkek': 'var(--accent)', 'Kadın': 'var(--accent2)', 'Unisex': 'var(--c3)', 'Çocuk': 'var(--c4)' };
   const PROCESS_COLOR = { R: 'var(--accent)', RI: 'var(--accent2)' };
+  const PAY_COLOR = { K: 'var(--accent)', N: 'var(--accent2)', B: 'var(--c3)', M: 'var(--c4)' };
 
-  function renderSplit(box, items, colorOf, aria) {
+  function renderSplit(box, items, colorOf, aria, unitOf) {
     box.replaceChildren();
     const list = (items || []).filter((x) => x.gross > 0);
     const total = list.reduce((s, x) => s + x.gross, 0);
@@ -924,13 +939,18 @@
       const seg = el('i'); seg.style.width = `${(x.gross / total) * 100}%`; seg.style.background = color;
       split.append(seg);
       const sw = el('span', { class: 'sw' }); sw.style.background = color;
-      legend.append(el('div', {}, sw, el('span', { class: 'ln', text: `${x.name} · ${qty(x.qty)} adet` }),
+      legend.append(el('div', {}, sw, el('span', { class: 'ln', text: `${x.name} · ${unitOf ? unitOf(x) : `${qty(x.qty)} adet`}` }),
         el('span', { class: 'lv', text: tl(x.gross) }), el('span', { class: 'lp', text: `%${nf0.format((x.gross / total) * 100)}` })));
     }
     box.append(split, legend);
   }
-  function renderProcess(items) {
-    renderSplit($('process'), items, (x) => PROCESS_COLOR[x.code] || 'var(--general)', 'Ödeme şekli dağılımı');
+  function renderProcess(P) {
+    if (P.byPayment) {
+      renderSplit($('process'), P.byPayment, (x) => PAY_COLOR[x.code] || 'var(--general)', 'Ödeme şekli dağılımı',
+        (x) => `${nf0.format(x.receipts || 0)} fiş`);
+    } else {   // eski veri: ödeme satırı bilgisi yok
+      renderSplit($('process'), P.byProcess, (x) => PROCESS_COLOR[x.code] || 'var(--general)', 'Satış türü dağılımı');
+    }
   }
 
   // Tarih sekmesi: seçilen dönemin tüm fişleri; dokununca satırları açılır.
@@ -945,7 +965,7 @@
       const first = rc.lines[0] || {};
       const what = (first.name || 'Satış') + (rc.lines.length > 1 ? ` +${rc.lines.length - 1}` : '');
       const letter = (first.name || 'S').trim().charAt(0).toLocaleUpperCase('tr-TR');
-      const when = `${P.from === P.to ? '' : dShort(rc.d) + ' '}${rc.t} · ${PROCESS[rc.p] || rc.p}${rc.no ? ' · ' + rc.no : ''}`;
+      const when = `${P.from === P.to ? '' : dShort(rc.d) + ' '}${rc.t} · ${payLabel(rc.pay) || PROCESS[rc.p] || rc.p}${rc.no ? ' · ' + rc.no : ''}`;
       const row = el('div', { class: 'r', role: 'button', tabindex: '0', 'aria-expanded': 'false' },
         el('div', { class: 'av' + (first.it === 1 ? '' : ' g'), text: letter }),
         el('div', { style: 'min-width:0' },
@@ -976,7 +996,7 @@
         el('div', { class: 'av' + (general ? ' g' : '') , text: letter }),
         el('div', { style: 'min-width:0' },
           el('div', { class: 'what' }, document.createTextNode(what), r.isReturn ? el('span', { class: 'tag', text: 'iade' }) : null),
-          el('div', { class: 'when', text: `${when} · ${r.process}` })),
+          el('div', { class: 'when', text: `${when} · ${r.payment || r.process}` })),
         el('div', { class: 'val' + (r.gross < 0 ? ' neg' : ''), text: tl(r.gross) })));
     }
   }
