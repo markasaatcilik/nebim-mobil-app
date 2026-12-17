@@ -179,6 +179,11 @@
   .range select { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border-radius: 12px;
     border: 1px solid var(--axis); background: var(--surface2); font-size: 16px; color: var(--ink); font-family: inherit; }
   .on-row { margin-top: 12px; }
+  .on-pull { display: flex; align-items: center; gap: 12px; }
+  .on-pull .txt { flex: 1; min-width: 0; font-size: 13px; color: var(--ink2); line-height: 1.35; }
+  .on-pull .txt b { color: var(--ink); font-weight: 650; }
+  .on-pull button { flex: none; border: 0; border-radius: 12px; padding: 11px 16px; background: var(--accent); color: #fff; font-weight: 700; font-size: 14.5px; cursor: pointer; }
+  .on-pull button:disabled { background: var(--surface2); color: var(--ink3); cursor: default; }
   .hint { font-size: 12.5px; color: var(--ink3); padding-top: 13px; }
   .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .seg button { border: 0; background: var(--surface2); color: var(--ink2); font-weight: 650; font-size: 13px; padding: 9px 2px;
@@ -399,6 +404,11 @@
           <div><label for="on-marka">Marka</label><select id="on-marka"></select></div>
           <div><label for="on-kanal">Pazaryeri</label><select id="on-kanal"></select></div>
         </div>
+      </div>
+
+      <div class="card on-pull">
+        <div class="txt" id="on-pull-msg">—</div>
+        <button id="on-pull">Şimdi çek</button>
       </div>
 
       <div class="hero">
@@ -923,6 +933,7 @@
     if (isOnline) {
       if (!onIndex) { $('on-period').textContent = 'Yükleniyor…'; loadOnline(); }
       else renderOnline();
+      if (pullPending() && !pullTimer) pullCheck();
       if (animate) { const c = $('online'); c.classList.remove('fade'); void c.offsetWidth; c.classList.add('fade'); }
       return;
     }
@@ -1169,6 +1180,72 @@
   $('on-more').onclick = () => { onLimit += 30; renderOnline(); };
   $('on-brands-more').onclick = () => { onAllBrands = true; renderOnline(); };
 
+  // ---------- "Şimdi çek": GitHub'a istek bırak, bilgisayar 3 dakikada bir bakıp çeker ----------
+  // İstek = nebim-mobil deposunda "Ticimax şimdi çek" başlıklı issue (telefon token'ı: Issues okuma-yazma).
+  // Bilgisayar sonucu online/cekme.json'a yazar: { istek, durum: calisiyor|tamam|hata, basladi, bitti, ozet, mesaj }
+  const LS_PULL = 'nm.cek', PULL_TITLE = 'Ticimax şimdi çek';
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  let pullTimer = null, pullLast = null;
+  const hhmm = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' })} ${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`; };
+  const pullPending = () => { try { return JSON.parse(localStorage.getItem(LS_PULL)); } catch { return null; } };
+
+  function pullUi(text) {
+    const p = pullPending(), btn = $('on-pull'), msg = $('on-pull-msg');
+    const son = onIndex && onIndex.generatedAt ? `Son veri: <b>${hhmm(onIndex.generatedAt)}</b>` : 'Henüz online veri yok';
+    btn.disabled = !!p;
+    btn.textContent = p ? 'Bekleniyor…' : 'Şimdi çek';
+    msg.innerHTML = text || son;
+  }
+
+  async function pullCheck() {
+    clearTimeout(pullTimer); pullTimer = null;
+    const p = pullPending();
+    if (!p || !cfg) { pullUi(pullLast); return; }
+    let c = null;
+    try { c = await fetchFile('online/cekme.json'); } catch { c = null; }
+    const dk = Math.round((Date.now() - p.at) / 60000);
+    if (c && c.istek >= p.no && c.durum === 'tamam') {
+      localStorage.removeItem(LS_PULL);
+      const o = c.ozet || {};
+      pullLast = `✓ Çekildi <b>${hhmm(c.bitti)}</b> · ${o.yeni || 0} yeni, ${o.guncel || 0} güncellenen sipariş`;
+      await loadOnline(true);
+      pullUi(pullLast); return;
+    }
+    if (c && c.istek >= p.no && c.durum === 'hata') {
+      localStorage.removeItem(LS_PULL);
+      pullLast = `⚠ Çekilemedi: ${esc(c.mesaj || 'bilinmeyen hata')}`;
+      pullUi(pullLast); return;
+    }
+    if (c && c.istek >= p.no && c.durum === 'calisiyor') pullUi('Bilgisayar çekiyor…');
+    else if (dk < 10) pullUi(`İstek bırakıldı. Bilgisayar en geç 3 dakika içinde alacak…`);
+    else pullUi('Bilgisayar isteği henüz almadı; kapalı olabilir. Açılınca kendiliğinden çekilecek.');
+    if (dk > 24 * 60) { localStorage.removeItem(LS_PULL); pullUi(); return; }   // bir günden eski bekleyen isteği unut
+    pullTimer = setTimeout(pullCheck, dk < 10 ? 20000 : 60000);
+  }
+
+  $('on-pull').onclick = async () => {
+    if (!cfg || pullPending()) return;
+    const btn = $('on-pull'); btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+    try {
+      const base = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
+      const r = await fetch(`${base}/issues`, {
+        method: 'POST', cache: 'no-store',
+        headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: PULL_TITLE, body: `Telefondan anlık Ticimax çekme isteği (${new Date().toLocaleString('tr-TR')}). Bilgisayardaki TicimaxYedek programı çekip bu isteği kapatır.` }),
+      });
+      if (!r.ok) {
+        pullLast = r.status === 401 ? '⚠ Token geçersiz veya süresi dolmuş.'
+          : (r.status === 403 || r.status === 404) ? `⚠ İstek bırakılamadı (GitHub ${r.status}). Telefon token'ına bu depo için <b>Issues: Read and write</b> yetkisi gerekiyor.`
+          : `⚠ İstek bırakılamadı (GitHub ${r.status}).`;
+        pullUi(pullLast); return;
+      }
+      const j = await r.json();
+      localStorage.setItem(LS_PULL, JSON.stringify({ no: j.number, at: Date.now() }));
+      pullLast = null;
+      pullCheck();
+    } catch (e) { pullLast = `⚠ İstek bırakılamadı: ${esc(e.message)}`; pullUi(pullLast); }
+  };
+
   function onAggregate(orders) {
     const fm = onState.marka, fk = onState.kanal;
     const T = { tutar: 0, adet: 0, siparis: 0, iptalSiparis: 0, iptalTutar: 0, odenmedi: 0 };
@@ -1202,6 +1279,7 @@
 
   function renderOnline() {
     if (!onState) onState = onDefaults();
+    if (!pullPending()) pullUi(pullLast);
     const aylar = onIndex ? onIndex.aylar : [];
     // Dönem denetimleri
     document.querySelectorAll('#on-mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === onState.mode)));
