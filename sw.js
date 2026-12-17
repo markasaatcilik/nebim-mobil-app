@@ -1,6 +1,6 @@
 ﻿// Yalnızca sayfanın kendi dosyalarını önbelleğe alır (çevrimdışı açılış için).
 // Satış verisi (api.github.com) asla önbelleğe alınmaz; sayfa son veriyi kendi saklar.
-const CACHE = 'nm-shell-v13';
+const CACHE = 'nm-shell-v14';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
