@@ -56,21 +56,20 @@
     background: var(--page); background: color-mix(in srgb, var(--page) 86%, transparent); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px); }
   .row { display: flex; align-items: center; gap: 10px; }
   .grow { flex: 1; min-width: 0; }
-  .eyebrow { font-size: 11.5px; font-weight: 650; color: var(--ink3); letter-spacing: .04em; text-transform: uppercase; }
+  .eyebrow { font-size: 12px; font-weight: 650; color: var(--ink3); letter-spacing: .04em; text-transform: uppercase; }
   .store { font-weight: 750; font-size: clamp(20px, 5.8vw, 26px); letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* Mağaza seçimi: başlığa dokununca seçilir, sağa/sola kaydırınca değişir */
+  /* Mağaza adı: dokununca menü açılır (seçim menüde), sağa/sola kaydırınca sıradaki mağaza */
   .storesel { position: relative; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin: 1px 0 0 -2px; padding: 0 2px;
-    border-radius: 8px; cursor: pointer; touch-action: pan-y; }
+    border: 0; background: none; text-align: left; border-radius: 8px; cursor: pointer; touch-action: pan-y; }
   .storesel:active { opacity: .6; }
   .storesel .chev { width: 20px; height: 20px; flex: none; stroke: var(--accent); fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; margin-top: 2px; }
-  .storesel select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; }
   .sdots { display: inline-flex; gap: 4px; margin-left: 4px; flex: none; }
   .sdots i { width: 5px; height: 5px; border-radius: 50%; background: var(--axis); }
   .sdots i.on { background: var(--accent); }
   .status { display: flex; align-items: center; gap: 6px; color: var(--ink2); font-size: 12.5px; margin-top: 2px; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; margin-left: 3px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
   .dot.stale { background: var(--ink3); box-shadow: none; }
-  .iconbtn { border: 0; background: var(--surface); border-radius: 50%; width: 40px; height: 40px; flex: none;
+  .iconbtn { border: 0; background: var(--surface); border-radius: 50%; width: 44px; height: 44px; flex: none; position: relative;
     display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow), 0 0 0 1px var(--line) inset; }
   .iconbtn:active { transform: scale(.94); }
   .iconbtn svg { width: 18px; height: 18px; stroke: var(--ink2); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -82,16 +81,35 @@
     background: var(--line); background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 3px; border-radius: 12px; }
   .tabs .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 6); border-radius: 9px;
     background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.12); transition: transform .28s cubic-bezier(.3,.7,.2,1); }
-  .tabs button { position: relative; z-index: 1; border: 0; background: transparent; padding: 9px 0; min-height: 38px; border-radius: 9px;
-    font-weight: 600; font-size: 13.5px; letter-spacing: -0.01em; color: var(--ink2); cursor: pointer; user-select: none; -webkit-user-select: none; transition: color .2s; }
+  .tabs button { position: relative; z-index: 1; border: 0; background: transparent; padding: 9px 0; min-height: 40px; border-radius: 9px;
+    font-weight: 600; font-size: 14px; letter-spacing: -0.01em; color: var(--ink2); cursor: pointer; user-select: none; -webkit-user-select: none; transition: color .2s; }
   .tabs button[aria-selected="true"] { color: var(--ink); }
 
   .banner { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13px;
     background: var(--accent-soft); color: var(--accent-ink); }
   .banner.show { display: block; }
+  .banner.err { background: color-mix(in srgb, var(--down) 13%, var(--surface)); color: var(--down); font-weight: 550; }
+
+  /* "Şimdi çek" durum şeridi: istek bekliyorsa ya da bilgisayara ulaşmadıysa her görünümde başlığın altında */
+  .pullbar { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    font-size: 13.5px; line-height: 1.35; background: var(--accent-soft); color: var(--accent-ink); }
+  .pullbar.err { background: color-mix(in srgb, var(--down) 13%, var(--surface)); color: var(--down); box-shadow: 0 0 0 1px color-mix(in srgb, var(--down) 35%, transparent) inset; }
+  .pullbar.ok { background: color-mix(in srgb, var(--ok) 13%, var(--surface)); color: var(--up); }
+  .pullbar .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .pullbar b { font-weight: 700; }
+  .pullbar .sm, .dr-pull .sm { opacity: .75; font-size: 12px; }
+  .pullbar button { flex: none; border: 0; border-radius: 10px; min-height: 36px; padding: 0 12px; font-weight: 700; font-size: 13.5px;
+    background: var(--surface); color: inherit; cursor: pointer; }
+  .pullbar button.x { background: transparent; min-width: 36px; padding: 0; font-size: 20px; line-height: 1; }
+  .pullbar.err { flex-wrap: wrap; row-gap: 8px; }
+  .pullbar.err .t { flex: 1 1 100%; }
+  .pullbar.err #pullbar-act { background: var(--down); color: #fff; min-height: 40px; padding: 0 16px; }
+  .pullbar.err #pullbar-x { margin-left: auto; }
+  .spinner { display: inline-block; width: 12px; height: 12px; margin-right: 7px; vertical-align: -1px; border-radius: 50%;
+    border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
 
   /* ---------- Kartlar ---------- */
-  .card { background: var(--surface); border-radius: var(--radius); padding: 16px; margin-top: 14px; box-shadow: var(--shadow); }
+  .card { background: var(--surface); border-radius: var(--radius); padding: 16px; margin-top: 12px; box-shadow: var(--shadow); }
   @media (prefers-color-scheme: dark) { .card { box-shadow: 0 0 0 1px var(--line) inset; } }
   .card-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
   .card-h h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
@@ -111,7 +129,7 @@
   .chip { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.14); border-radius: 12px; padding: 8px 10px; min-width: 0; }
   .chip .ct { flex: 1; min-width: 0; }
   .chip .cl { font-size: 12.5px; font-weight: 600; }
-  .chip .cs { font-size: 11.5px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip .cs { font-size: 12px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chip .cv { text-align: right; white-space: nowrap; }
   .chip .cv b { display: block; font-size: 14px; font-weight: 650; }
   .chip .cd { font-size: 12px; font-weight: 700; background: rgba(255,255,255,.95); color: var(--hero-b); border-radius: 999px; padding: 1px 7px; display: inline-block; margin-top: 2px; }
@@ -121,7 +139,7 @@
   .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
   .kpi { background: var(--surface); border-radius: 16px; padding: 10px 10px 9px; min-width: 0; box-shadow: var(--shadow); }
   @media (prefers-color-scheme: dark) { .kpi { box-shadow: 0 0 0 1px var(--line) inset; } }
-  .kpi .k { font-size: 11.5px; color: var(--ink3); font-weight: 600; }
+  .kpi .k { font-size: 12.5px; color: var(--ink3); font-weight: 600; }
   .kpi .v { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
   @media (max-width: 359px) { .hero .big { font-size: 36px; } }
 
@@ -155,14 +173,14 @@
   .item .name { flex: 1; min-width: 0; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .item.product .name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
   .item .val { white-space: nowrap; font-weight: 700; }
-  .item .meta { display: flex; justify-content: space-between; gap: 8px; color: var(--ink3); font-size: 12px; margin-top: 2px; }
+  .item .meta { display: flex; justify-content: space-between; gap: 8px; color: var(--ink3); font-size: 12.5px; margin-top: 2px; }
   .item .meta span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .track { height: 5px; background: var(--surface2); border-radius: 3px; margin-top: 6px; overflow: hidden; }
   .track i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .5s cubic-bezier(.2,.8,.2,1); }
   .item.general .track i { background: var(--general); }
   .tag { display: inline-block; font-size: 10.5px; font-weight: 600; color: var(--ink2); background: var(--surface2); border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
   .empty { color: var(--ink3); font-size: 14px; padding: 4px 0; }
-  .more { border: 0; background: var(--surface2); color: var(--accent-ink); width: 100%; padding: 11px; margin-top: 14px; border-radius: 12px; cursor: pointer; font-weight: 650; }
+  .more { border: 0; background: var(--surface2); color: var(--accent-ink); width: 100%; padding: 11px; min-height: 46px; margin-top: 14px; border-radius: 12px; cursor: pointer; font-weight: 650; }
 
   /* Ödeme şekli: tek oran çubuğu */
   .split { display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; background: var(--surface2); }
@@ -182,7 +200,7 @@
   .range input[type="date"]::-webkit-date-and-time-value { text-align: left; }
   .quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
   .quick button { border: 0; background: var(--accent-soft); color: var(--accent-ink); font-weight: 650; font-size: 13px;
-    padding: 9px 2px; border-radius: 999px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    padding: 9px 2px; min-height: 40px; border-radius: 999px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .loading { opacity: .55; transition: opacity .2s; }
   /* Online sekmesi */
   .range select { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border-radius: 12px;
@@ -197,11 +215,6 @@
   .keys span { display: inline-flex; align-items: center; gap: 6px; }
   .keys i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
   .keys i.o { background: var(--accent2); }
-  .on-pull { display: flex; align-items: center; gap: 12px; }
-  .on-pull .txt { flex: 1; min-width: 0; font-size: 13px; color: var(--ink2); line-height: 1.35; }
-  .on-pull .txt b { color: var(--ink); font-weight: 650; }
-  .on-pull button { flex: none; border: 0; border-radius: 12px; padding: 11px 16px; background: var(--accent); color: #fff; font-weight: 700; font-size: 14.5px; cursor: pointer; }
-  .on-pull button:disabled { background: var(--surface2); color: var(--ink3); cursor: default; }
   .hint { font-size: 12.5px; color: var(--ink3); padding-top: 13px; }
   .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .seg button { border: 0; background: var(--surface2); color: var(--ink2); font-weight: 650; font-size: 13px; padding: 9px 2px;
@@ -230,7 +243,7 @@
     background: var(--accent-soft); color: var(--accent-ink); }
   .av.g { background: var(--surface2); color: var(--ink2); }
   .recent .what { min-width: 0; font-weight: 550; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; line-height: 1.3; }
-  .recent .when { color: var(--ink3); font-size: 12px; margin-top: 1px; }
+  .recent .when { color: var(--ink3); font-size: 12.5px; margin-top: 1px; }
   .recent .val { white-space: nowrap; font-weight: 700; }
   .recent .val.neg { color: var(--down); }
   .foot { text-align: center; color: var(--ink3); font-size: 12px; margin-top: 18px; }
@@ -253,6 +266,50 @@
   .setup p { font-size: 13.5px; color: var(--ink2); margin: 0; }
   .err { color: var(--down); font-size: 13px; margin-top: 10px; min-height: 18px; }
   [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Menü (soldan açılan çekmece) ---------- */
+  html.locked, html.locked body { overflow: hidden; }
+  .menubtn .badge { position: absolute; top: 7px; right: 7px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--down); box-shadow: 0 0 0 2px var(--surface); }
+  .scrim { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.4); opacity: 0; transition: opacity .25s; -webkit-tap-highlight-color: transparent; }
+  .scrim.show { opacity: 1; }
+  .drawer { position: fixed; z-index: 31; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); background: var(--page);
+    overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    padding: calc(12px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    transform: translateX(-105%); visibility: hidden; box-shadow: 8px 0 30px rgba(0,0,0,.2);
+    transition: transform .28s cubic-bezier(.3,.7,.2,1), visibility 0s linear .28s; }
+  .drawer.open { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.3,.7,.2,1), visibility 0s; }
+  .dr-head { display: flex; align-items: center; gap: 12px; padding: 2px 2px 4px; }
+  .dr-head img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+  .dr-head .t { flex: 1; min-width: 0; }
+  .dr-head b { display: block; font-size: 18px; letter-spacing: -0.01em; }
+  .dr-head span { display: block; font-size: 12.5px; color: var(--ink3); }
+  .dr-sec { font-size: 12px; font-weight: 650; color: var(--ink3); text-transform: uppercase; letter-spacing: .04em; margin: 20px 6px 7px; }
+  .dr-group { background: var(--surface); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+  @media (prefers-color-scheme: dark) { .dr-group { box-shadow: 0 0 0 1px var(--line) inset; } }
+  .dr-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 9px 14px; border: 0; border-top: 1px solid var(--line);
+    background: none; text-align: left; cursor: pointer; }
+  .dr-item:first-child { border-top: 0; }
+  .dr-item:active { background: var(--surface2); }
+  .dr-item .ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; background: var(--accent-soft); color: var(--accent-ink); }
+  .dr-item .ic svg, .dr-item .chk { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .dr-item .tx { flex: 1; min-width: 0; }
+  .dr-item .tx b { display: block; font-weight: 600; font-size: 15.5px; }
+  .dr-item .tx span { display: block; font-size: 12.5px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dr-item .chk { color: var(--accent); stroke-width: 2.8; opacity: 0; flex: none; }
+  .dr-item[aria-checked="true"] .chk { opacity: 1; }
+  .dr-item[aria-checked="true"] .tx b { color: var(--accent-ink); }
+  .dr-item .go { color: var(--ink3); font-size: 22px; line-height: 1; flex: none; }
+  .dr-pull { padding: 12px 14px 14px; display: grid; gap: 12px; }
+  .dr-pull .txt { font-size: 13.5px; color: var(--ink2); line-height: 1.4; overflow-wrap: anywhere; }
+  .dr-pull .txt b { color: var(--ink); font-weight: 650; }
+  .dr-pull .txt.err, .dr-pull .txt.err b { color: var(--down); }
+  .dr-pull .txt.ok b { color: var(--up); }
+  .btn-p { border: 0; border-radius: 12px; min-height: 48px; padding: 0 16px; width: 100%; background: var(--accent); color: #fff;
+    font-weight: 700; font-size: 16px; cursor: pointer; }
+  .btn-p:disabled { background: var(--surface2); color: var(--ink3); cursor: default; }
+  .dr-foot { font-size: 12px; color: var(--ink3); text-align: center; margin-top: 20px; line-height: 1.5; }
 
   /* Aşağı çekerek yenile göstergesi */
   .ptr { position: fixed; z-index: 20; left: 50%; top: calc(6px + env(safe-area-inset-top)); width: 40px; height: 40px;
@@ -268,6 +325,46 @@
 <div class="ptr" id="ptr" aria-hidden="true">
   <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
 </div>
+<!-- ===== Menü ===== -->
+<div class="scrim" id="scrim" hidden></div>
+<nav class="drawer" id="drawer" aria-label="Menü" aria-hidden="true" inert>
+  <div class="dr-head">
+    <img src="icons/icon-192.png" alt="">
+    <div class="t"><b>Mağaza Satış</b><span>Marka Saatçilik</span></div>
+    <button class="iconbtn" id="menu-close" aria-label="Menüyü kapat">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="dr-sec" id="dr-shops-h">Mağaza</div>
+  <div class="dr-group" id="dr-shops" role="radiogroup" aria-labelledby="dr-shops-h"></div>
+
+  <div class="dr-sec">Online siparişler (Ticimax)</div>
+  <div class="dr-group dr-pull">
+    <div class="txt" id="on-pull-msg" role="status" aria-live="polite">—</div>
+    <button class="btn-p" id="on-pull">Şimdi çek</button>
+  </div>
+
+  <div class="dr-sec">Diğer</div>
+  <div class="dr-group">
+    <button class="dr-item" id="m-refresh">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
+      <span class="tx"><b>Yenile</b><span id="m-refresh-st">Son veriyi şimdi getir</span></span>
+    </button>
+    <button class="dr-item" id="m-push">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+      <span class="tx"><b>Akşam özeti bildirimi</b><span id="m-push-st">Her akşam 22:00</span></span>
+      <span class="go" aria-hidden="true">›</span>
+    </button>
+    <button class="dr-item" id="m-settings">
+      <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>
+      <span class="tx"><b>Bağlantı ayarları</b><span>GitHub deposu ve token</span></span>
+      <span class="go" aria-hidden="true">›</span>
+    </button>
+  </div>
+  <div class="dr-foot" id="dr-foot">Mağaza: Nebim V3 · Online: Ticimax</div>
+</nav>
+
 <div class="wrap">
 
   <!-- ===== Ayarlar ===== -->
@@ -289,7 +386,13 @@
       <button class="btn secondary" id="back" hidden>Vazgeç</button>
       <button class="btn secondary" id="forget" hidden>Bu telefondaki bilgileri sil</button>
     </div>
-    <div class="card" id="pushcard" hidden>
+  </section>
+
+  <!-- ===== Akşam özeti bildirimi (menüden) ===== -->
+  <section id="notify" class="setup" hidden>
+    <button type="button" class="backtop" id="notify-back" aria-label="Rapora geri dön"><svg viewBox="0 0 12 20" width="12" height="20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rapor</span></button>
+    <div class="brand"><img src="icons/icon-192.png" alt=""><b>Akşam özeti</b></div>
+    <div class="card" id="pushcard">
       <div class="card-h"><h2>Akşam özeti bildirimi</h2><span class="meta" id="push-time"></span></div>
       <p id="push-text">Her akşam günün cirosu, adedi ve en çok satan markası bu telefona bildirim olarak gelir.</p>
       <button class="btn" id="push-on">Bildirimleri aç</button>
@@ -306,21 +409,21 @@
   <section id="app" hidden>
     <header class="top">
       <div class="row">
+        <button class="iconbtn menubtn" id="menu-btn" aria-label="Menü" aria-controls="drawer" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <span class="badge" id="menu-badge" hidden></span>
+        </button>
         <div class="grow">
           <div class="eyebrow" id="eyebrow">Marka Saatçilik · Satış raporu</div>
-          <label class="storesel" id="storesel">
+          <button class="storesel" id="storesel" aria-label="Mağaza seçimi (menüyü açar)" aria-controls="drawer">
             <span class="store" id="store">Mağaza</span>
             <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             <span class="sdots" id="sdots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <select id="store-pick" aria-label="Mağaza seçimi"></select>
-          </label>
+          </button>
           <div class="status"><span class="dot" id="dot"></span><span id="updated">—</span></div>
         </div>
         <button class="iconbtn" id="refresh" aria-label="Yenile">
           <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-        </button>
-        <button class="iconbtn" id="settings" aria-label="Ayarlar">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
         </button>
       </div>
       <div class="tabs" role="tablist">
@@ -333,6 +436,11 @@
         <button role="tab" data-p="range" aria-selected="false" aria-label="Tarih aralığı">Tarih</button>
       </div>
       <div class="banner" id="banner" role="status"></div>
+      <div class="pullbar" id="pullbar" role="status" aria-live="polite" hidden>
+        <div class="t" id="pullbar-txt"></div>
+        <button id="pullbar-act" hidden></button>
+        <button class="x" id="pullbar-x" aria-label="Kapat" hidden>×</button>
+      </div>
     </header>
 
     <!-- Tarih aralığı: üç görünümde de ortak -->
@@ -412,13 +520,6 @@
 
     <!-- ===== Online (Ticimax) ===== -->
     <div id="online" hidden>
-      <div class="card range on-filters">
-        <div class="dates">
-          <div><label for="on-marka">Marka</label><select id="on-marka"></select></div>
-          <div><label for="on-kanal">Pazaryeri</label><select id="on-kanal"></select></div>
-        </div>
-      </div>
-
       <div class="hero">
         <div class="period" id="on-period">—</div>
         <div class="big" id="on-gross">0<small>₺</small></div>
@@ -431,9 +532,11 @@
         <div class="kpi"><div class="k">İptal / iade</div><div class="v" id="on-cancel">—</div></div>
       </div>
 
-      <div class="card on-pull">
-        <div class="txt" id="on-pull-msg">—</div>
-        <button id="on-pull">Şimdi çek</button>
+      <div class="card range on-filters">
+        <div class="dates">
+          <div><label for="on-marka">Marka</label><select id="on-marka"></select></div>
+          <div><label for="on-kanal">Pazaryeri</label><select id="on-kanal"></select></div>
+        </div>
       </div>
 
       <div class="card">
@@ -490,6 +593,7 @@
 <script>
 'use strict';
 (() => {
+  const APP_VER = 15;   // sw.js içindeki önbellek sürümüyle (nm-shell-v15) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -535,11 +639,9 @@
     $('forget').hidden = !c.token;
     $('back').hidden = !(c.token && data);
     $('back-top').hidden = $('back').hidden;
-    scrollTo(0, 0);
-    $('pushcard').hidden = !c.token;
-    if (c.token) pushStatus();
     $('setup-err').textContent = msg || '';
-    $('setup').hidden = false; $('app').hidden = true;
+    closeMenu(true);
+    $('notify').hidden = true; $('setup').hidden = false; $('app').hidden = true;
     scrollTo(0, 0);
   }
   $('save').onclick = async () => {
@@ -563,27 +665,117 @@
   };
   $('back').onclick = leaveSetup;
   $('back-top').onclick = leaveSetup;
+  // Akşam özeti bildirimi: menüden açılan ayrı sayfa
+  function showNotify() {
+    closeMenu(true);
+    pushStatus();
+    $('setup').hidden = true; $('notify').hidden = false; $('app').hidden = true;
+    scrollTo(0, 0);
+  }
+  const leaveNotify = () => {
+    if ($('notify').hidden) return;
+    $('notify').hidden = true; $('app').hidden = false; render(); scrollTo(0, 0);
+  };
+  $('notify-back').onclick = leaveNotify;
   // iOS gibi: ekranın sol kenarından sağa kaydırınca geri dön
-  (() => {
+  for (const [page, leave] of [[$('setup'), leaveSetup], [$('notify'), leaveNotify]]) {
     let sx = 0, sy = 0, on = false;
-    const setup = $('setup');
-    setup.addEventListener('touchstart', (e) => {
+    page.addEventListener('touchstart', (e) => {
       const t = e.touches[0];
       on = e.touches.length === 1 && t.clientX < 40 && !e.target.closest('input,textarea');
       sx = t.clientX; sy = t.clientY;
     }, { passive: true });
-    setup.addEventListener('touchend', (e) => {
+    page.addEventListener('touchend', (e) => {
       if (!on) return; on = false;
       const t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy);
-      if (dx > 70 && dx > dy * 1.5) leaveSetup();
+      if (dx > 70 && dx > dy * 1.5) leave();
     }, { passive: true });
-    setup.addEventListener('touchcancel', () => { on = false; }, { passive: true });
-  })();
+    page.addEventListener('touchcancel', () => { on = false; }, { passive: true });
+  }
   $('forget').onclick = () => {
     if (!confirm('Token ve kayıtlı rapor bu telefondan silinsin mi?')) return;
     localStorage.removeItem(LS_CFG); localStorage.removeItem(LS_DATA); cfg = null; data = null; showSetup();
   };
-  $('settings').onclick = () => showSetup();
+
+  // ---------- Menü (hamburger) ----------
+  let menuOpen = false, menuFocus = null;
+  function openMenu() {
+    if (menuOpen || $('app').hidden) return;
+    menuOpen = true; menuFocus = document.activeElement;
+    renderShopMenu(); pullRender(); menuStatus();
+    const d = $('drawer'), s = $('scrim');
+    s.hidden = false; d.inert = false; d.setAttribute('aria-hidden', 'false');
+    $('menu-btn').setAttribute('aria-expanded', 'true');
+    document.documentElement.classList.add('locked');
+    requestAnimationFrame(() => { s.classList.add('show'); d.classList.add('open'); });
+    setTimeout(() => { if (menuOpen) $('menu-close').focus({ preventScroll: true }); }, 60);
+    // Online son çekim saati mağaza görünümünde de görünsün (yalnızca küçük özet dosyası)
+    if (!onIndex && cfg) fetchFile('online/index.json').then((i) => { if (!onIndex && i) { onIndex = i; renderShopMenu(); pullRender(); } }).catch(() => {});
+  }
+  function closeMenu(instant) {
+    if (!menuOpen) return;
+    menuOpen = false;
+    const d = $('drawer'), s = $('scrim');
+    d.classList.remove('open'); s.classList.remove('show'); d.inert = true; d.setAttribute('aria-hidden', 'true');
+    $('menu-btn').setAttribute('aria-expanded', 'false');
+    document.documentElement.classList.remove('locked');
+    if (instant) s.hidden = true; else setTimeout(() => { if (!menuOpen) s.hidden = true; }, 260);
+    if (!instant && menuFocus && menuFocus.focus && !$('app').hidden) menuFocus.focus({ preventScroll: true });
+  }
+  $('menu-btn').onclick = openMenu;
+  $('storesel').onclick = openMenu;
+  $('menu-close').onclick = () => closeMenu();
+  $('scrim').onclick = () => closeMenu();
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+  (() => {   // menüyü sola kaydırarak kapat
+    let sx = 0, sy = 0, on = false;
+    const d = $('drawer');
+    d.addEventListener('touchstart', (e) => { on = e.touches.length === 1; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    d.addEventListener('touchend', (e) => {
+      if (!on) return; on = false;
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy);
+      if (dx < -60 && -dx > dy * 1.5) closeMenu();
+    }, { passive: true });
+  })();
+  $('m-settings').onclick = () => showSetup();
+  $('m-push').onclick = () => showNotify();
+  $('m-refresh').onclick = () => { closeMenu(); refresh(); };
+
+  const SHOP_ICON = {
+    magaza: '<path d="M3 9l1.6-5h14.8L21 9"/><path d="M4 9v11h16V9"/><path d="M9.5 20v-6h5v6"/>',
+    online: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/>',
+    tumu: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  };
+  function shopSub(s) {
+    if (s === 'magaza') return data ? `Nebim · güncelleme ${hm(new Date(data.generatedAt))}` : 'Nebim';
+    if (s === 'online') return onIndex && onIndex.generatedAt ? `Ticimax · son çekim ${hhmm(onIndex.generatedAt)}` : 'Ticimax siparişleri';
+    return 'Mağaza + online birlikte';
+  }
+  function renderShopMenu() {
+    const box = $('dr-shops');
+    if (box.children.length !== SHOPS.length) {
+      box.replaceChildren(...SHOPS.map((s) => {
+        const b = el('button', { class: 'dr-item', role: 'radio', 'data-s': s, 'aria-checked': 'false' });
+        b.innerHTML = `<span class="ic"><svg viewBox="0 0 24 24">${SHOP_ICON[s]}</svg></span><span class="tx"><b></b><span></span></span>` +
+          '<svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+        b.onclick = () => { setShop(s); renderShopMenu(); setTimeout(() => closeMenu(), 140); };
+        return b;
+      }));
+    }
+    for (const b of box.children) {
+      const s = b.dataset.s;
+      b.setAttribute('aria-checked', String(s === shop));
+      b.querySelector('.tx b').textContent = shopName(s);
+      b.querySelector('.tx span').textContent = shopSub(s);
+    }
+  }
+  function menuStatus() {
+    const st = localStorage.getItem(LS_PUSH);
+    $('m-push-st').textContent = pushSupport() ? 'Bu cihazda kullanılamıyor' :
+      st === 'registered' && 'Notification' in window && Notification.permission === 'granted' ? '✓ Açık · her akşam 22:00' : 'Kapalı · açmak için dokunun';
+    $('m-refresh-st').textContent = data ? `Mağaza verisi ${hm(new Date(data.generatedAt))}${ageMin() >= 1 ? ` (${ageText(ageMin())} önce)` : ''}` : 'Son veriyi şimdi getir';
+    $('dr-foot').textContent = `Sürüm ${APP_VER} · Mağaza: Nebim V3 · Online: Ticimax`;
+  }
 
   // ---------- Akşam özeti bildirimi (Web Push; iPhone'da iOS 16.4+ ve ana ekrandan açılmış olmalı) ----------
   const LS_PUSH = 'nm.push';
@@ -714,6 +906,8 @@
   }
   async function doRefresh(throwErr) {
     loading = true; $('refresh').classList.add('spin');
+    const pending = pullPending();
+    if (pending && !pullTimer && !pullBusy) pullCheck();   // bekleyen "Şimdi çek" isteği hangi görünümde olursa olsun izlenir
     try {
       const d = await fetchData();
       if (d) { data = d; localStorage.setItem(LS_DATA, JSON.stringify(d)); render(); }
@@ -734,7 +928,7 @@
     const set = (y, op) => { ptr.style.transform = `translateY(${y}px) rotate(${y * 3}deg)`; ptr.style.opacity = op; };
     const hide = () => { ptr.classList.add('anim'); ptr.classList.remove('ready', 'busy'); set(-70, 0); };
     addEventListener('touchstart', (e) => {
-      if ($('app').hidden || loading || e.touches.length !== 1 || window.scrollY > 0) { active = false; return; }
+      if ($('app').hidden || menuOpen || loading || e.touches.length !== 1 || window.scrollY > 0) { active = false; return; }
       active = true; decided = false; pull = 0;
       startY = e.touches[0].clientY; startX = e.touches[0].clientX;
       ptr.classList.remove('anim');
@@ -774,6 +968,7 @@
     let m = errorMsg;
     if (!m && data && shop !== 'online' && ageMin() > STALE_MIN) m = `Mağaza verisi ${ageText(ageMin())} önce güncellendi. Mağaza bilgisayarı kapalı ya da internete bağlı olmayabilir.`;
     $('banner').textContent = m; $('banner').classList.toggle('show', !!m);
+    $('banner').classList.toggle('err', m.startsWith('⚠'));
   }
   function ageText(min) {
     if (min < 1) return 'az';
@@ -810,21 +1005,16 @@
     return n.replace(/^marka\s+saat(çilik|cilik)?\s+/i, '') || n;   // "Marka Saat Çorlu Mağaza" -> "Çorlu Mağaza"
   }
   function renderShop() {
-    const sel = $('store-pick');
-    if (sel.options.length !== SHOPS.length || sel.options[0].text !== shopName('magaza')) {
-      sel.replaceChildren(...SHOPS.map((s) => el('option', { value: s, text: shopName(s) })));
-    }
-    sel.value = shop;
     $('store').textContent = shopName(shop);
     [...$('sdots').children].forEach((d, i) => d.classList.toggle('on', SHOPS[i] === shop));
     document.title = `${shopName(shop)} · Satış`;
+    if (menuOpen) renderShopMenu();
   }
   function setShop(s) {
     if (!SHOPS.includes(s) || s === shop) return;
     shop = s; localStorage.setItem(LS_SHOP, shop); showAllProducts = false; render(true); scrollTo(0, 0);
   }
-  $('store-pick').onchange = () => setShop($('store-pick').value);
-  (() => {   // başlıkta sağa/sola kaydırınca sıradaki mağaza
+  (() => {   // başlıkta sağa/sola kaydırınca sıradaki mağaza (asıl seçim menüde)
     let sx = 0, sy = 0, on = false;
     const a = $('storesel');
     a.addEventListener('touchstart', (e) => { on = e.touches.length === 1; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
@@ -832,7 +1022,7 @@
       if (!on) return; on = false;
       const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
       if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-      e.preventDefault();   // kaydırma seçim listesini açmasın
+      e.preventDefault();   // kaydırma menüyü açmasın
       const i = (SHOPS.indexOf(shop) + (dx < 0 ? 1 : -1) + SHOPS.length) % SHOPS.length;
       setShop(SHOPS[i]);
     });
@@ -1099,6 +1289,7 @@
     placePill();
     renderShop();
     updateStamp();
+    pullRender();
     $('rangecard').hidden = tab !== 'range';
     if (tab === 'range') { if (!$('r-from').value) initRange(); rangeMin(); }
     $('content').hidden = shop !== 'magaza'; $('online').hidden = shop !== 'online'; $('all').hidden = shop !== 'tumu';
@@ -1114,11 +1305,7 @@
       if (triedKey !== viewKey()) loadView();
       return;
     }
-    if (shop === 'online') {
-      renderOnline();
-      if (pullPending() && !pullTimer) pullCheck();
-      return;
-    }
+    if (shop === 'online') { renderOnline(); return; }
     if (shop === 'tumu') { renderAll(); return; }
 
     const P = currentP(), T = P.totals;
@@ -1304,66 +1491,134 @@
   // İstek = nebim-mobil deposunda "Ticimax şimdi çek" başlıklı issue (telefon token'ı: Issues okuma-yazma).
   // Bilgisayar sonucu online/cekme.json'a yazar: { istek, durum: calisiyor|tamam|hata, basladi, bitti, ozet, mesaj }
   const LS_PULL = 'nm.cek', PULL_TITLE = 'Ticimax şimdi çek';
+  // Bilgisayar 3 dakikada bir bakar: bu kadar dakikada alınmadıysa istek bilgisayara ulaşmamış sayılır ve açıkça söylenir.
+  const PULL_WARN_MIN = 7;
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-  let pullTimer = null, pullLast = null;
+  // pullLast: son sonuç { kind: 'ok' | 'err', at, html, act }  ·  pullStage: bekleyen isteğin bilgisayardaki durumu
+  let pullTimer = null, pullLast = null, pullSending = false, pullBusy = false, pullStage = '', pullOkTimer = null;
   const hhmm = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' })} ${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`; };
   const pullPending = () => { try { return JSON.parse(localStorage.getItem(LS_PULL)); } catch { return null; } };
+  const savePull = (p) => (p ? localStorage.setItem(LS_PULL, JSON.stringify(p)) : localStorage.removeItem(LS_PULL));
 
-  function pullUi(text) {
-    const p = pullPending(), btn = $('on-pull'), msg = $('on-pull-msg');
-    const son = onIndex && onIndex.generatedAt ? `Son veri: <b>${hhmm(onIndex.generatedAt)}</b>` : 'Henüz online veri yok';
-    btn.disabled = !!p;
-    btn.textContent = p ? 'Bekleniyor…' : 'Şimdi çek';
-    msg.innerHTML = text || son;
+  // Şu anki durum: menüdeki kutu, sayfadaki şerit ve menü düğmesindeki kırmızı nokta buradan çizilir.
+  function pullState() {
+    if (pullSending) return { kind: 'info', busy: true, html: 'İstek gönderiliyor…', btn: 'Gönderiliyor…', disabled: true };
+    const p = pullPending();
+    if (p) {
+      const dk = Math.floor((Date.now() - p.at) / 60000);
+      const sent = `İstek GitHub'a ulaştı (#${p.no}, ${hhmm(new Date(p.at).toISOString()).slice(-5)}).`;
+      if (pullStage === 'calisiyor') return { kind: 'info', busy: true, html: `${sent} <b>Bilgisayar çekiyor…</b>`, btn: 'Bekleniyor…', disabled: true };
+      if (dk >= PULL_WARN_MIN) {
+        return { kind: 'err', act: 'Yeniden gönder', btn: 'Yeniden gönder',
+          html: `⚠ <b>İstek bilgisayara ulaşmadı.</b> ${dk} dakikadır alınmadı (istek #${p.no}). Mağaza bilgisayarı kapalı, internetsiz ya da çekme görevi çalışmıyor olabilir.` +
+            (pullStage === 'okunamadi' ? ' <span class="sm">(Durum dosyası da okunamadı.)</span>' : '') };
+      }
+      return { kind: 'info', busy: true, html: `${sent} Bilgisayar en geç 3 dakika içinde alacak…`, btn: 'Bekleniyor…', disabled: true };
+    }
+    if (pullLast) return { ...pullLast, btn: pullLast.kind === 'err' ? 'Tekrar dene' : 'Şimdi çek' };
+    return { kind: 'idle', btn: 'Şimdi çek' };
+  }
+
+  function pullRender() {
+    const s = pullState();
+    const son = onIndex && onIndex.generatedAt ? `Son online veri: <b>${hhmm(onIndex.generatedAt)}</b>` : 'Ticimax siparişleri günde iki kez (13:00, 19:30) kendiliğinden çekilir.';
+    const msg = $('on-pull-msg');
+    msg.innerHTML = s.html ? `${s.html}<br><span class="sm">${son}</span>` : `${son}<br><span class="sm">Beklemeden çekmek için dokunun; bilgisayar 3 dakika içinde alır.</span>`;
+    msg.className = 'txt' + (s.kind === 'err' ? ' err' : s.kind === 'ok' ? ' ok' : '');
+    $('on-pull').textContent = s.btn;
+    $('on-pull').disabled = !!s.disabled || !cfg;
+    // Sayfadaki şerit (her görünümde): istek gidiyor/bekliyor, ulaşmadı ya da az önce tamamlandı
+    const okFresh = s.kind === 'ok' && Date.now() - s.at < 2 * 60000;
+    const show = s.kind === 'info' || s.kind === 'err' || okFresh;
+    const bar = $('pullbar');
+    bar.hidden = !show;
+    if (show) {
+      bar.className = 'pullbar' + (s.kind === 'info' ? '' : ' ' + s.kind);
+      $('pullbar-txt').innerHTML = (s.busy ? '<span class="spinner" aria-hidden="true"></span>' : '') + s.html;
+      $('pullbar-act').hidden = !s.act; $('pullbar-act').textContent = s.act || '';
+      $('pullbar-x').hidden = !(s.kind === 'ok' || s.kind === 'err');
+    }
+    $('menu-badge').hidden = s.kind !== 'err';
+    $('menu-btn').setAttribute('aria-label', s.kind === 'err' ? 'Menü (Şimdi çek sorunu var)' : 'Menü');
+    if (okFresh && !pullOkTimer) pullOkTimer = setTimeout(() => { pullOkTimer = null; pullRender(); }, 2 * 60000 - (Date.now() - s.at) + 300);
   }
 
   async function pullCheck() {
     clearTimeout(pullTimer); pullTimer = null;
     const p = pullPending();
-    if (!p || !cfg) { pullUi(pullLast); return; }
-    let c = null;
-    try { c = await fetchFile('online/cekme.json'); } catch { c = null; }
-    const dk = Math.round((Date.now() - p.at) / 60000);
-    if (c && c.istek >= p.no && c.durum === 'tamam') {
-      localStorage.removeItem(LS_PULL);
+    if (!p || !cfg) { pullRender(); return; }
+    pullBusy = true;
+    let c = null, okunamadi = false;
+    try { c = await fetchFile('online/cekme.json'); } catch { okunamadi = true; }
+    pullBusy = false;
+    if (!pullPending() || pullPending().no !== p.no) { pullRender(); return; }   // bu arada yeni istek bırakıldı
+    const dk = (Date.now() - p.at) / 60000;
+    const bu = c && c.istek >= p.no;
+    if (bu && c.durum === 'tamam') {
+      savePull(null); pullStage = '';
       const o = c.ozet || {};
-      pullLast = `✓ Çekildi <b>${hhmm(c.bitti)}</b> · ${o.yeni || 0} yeni, ${o.guncel || 0} güncellenen sipariş`;
+      pullLast = { kind: 'ok', at: Date.now(), html: `✓ <b>Çekildi ${hhmm(c.bitti).slice(-5)}</b> · ${o.yeni || 0} yeni, ${o.guncel || 0} güncellenen sipariş` };
       if (needsOnline()) await loadView(true); else { onIndex = null; onlineCache.clear(); onMonthCache.clear(); }
-      pullUi(pullLast); return;
+      pullRender(); return;
     }
-    if (c && c.istek >= p.no && c.durum === 'hata') {
-      localStorage.removeItem(LS_PULL);
-      pullLast = `⚠ Çekilemedi: ${esc(c.mesaj || 'bilinmeyen hata')}`;
-      pullUi(pullLast); return;
+    if (bu && c.durum === 'hata') {
+      savePull(null); pullStage = '';
+      pullLast = { kind: 'err', at: Date.now(), act: 'Tekrar dene', html: `⚠ <b>Bilgisayar çekemedi:</b> ${esc(c.mesaj || 'bilinmeyen hata')}` };
+      pullRender(); return;
     }
-    if (c && c.istek >= p.no && c.durum === 'calisiyor') pullUi('Bilgisayar çekiyor…');
-    else if (dk < 10) pullUi(`İstek bırakıldı. Bilgisayar en geç 3 dakika içinde alacak…`);
-    else pullUi('Bilgisayar isteği henüz almadı; kapalı olabilir. Açılınca kendiliğinden çekilecek.');
-    if (dk > 24 * 60) { localStorage.removeItem(LS_PULL); pullUi(); return; }   // bir günden eski bekleyen isteği unut
+    pullStage = bu && c.durum === 'calisiyor' ? 'calisiyor' : okunamadi ? 'okunamadi' : '';
+    if (dk > 24 * 60) {   // eskiden sessizce unutuluyordu: artık söylenir
+      savePull(null); pullStage = '';
+      pullLast = { kind: 'err', at: Date.now(), act: 'Tekrar dene', html: `⚠ <b>İstek #${p.no} bilgisayara hiç ulaşmadı</b> (bir günden eski). Yeniden gönderin.` };
+      pullRender(); return;
+    }
+    pullRender();
     pullTimer = setTimeout(pullCheck, dk < 10 ? 20000 : 60000);
   }
 
-  $('on-pull').onclick = async () => {
-    if (!cfg || pullPending()) return;
-    const btn = $('on-pull'); btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+  async function sendPull() {
+    if (!cfg || pullSending) return;
+    const p = pullPending();
+    if (p && (Date.now() - p.at) / 60000 < PULL_WARN_MIN) return;   // bekleyen istek henüz geç kalmadı
+    clearTimeout(pullTimer); pullTimer = null;
+    savePull(null); pullLast = null; pullStage = ''; pullSending = true; pullRender();
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
     try {
       const base = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
       const r = await fetch(`${base}/issues`, {
-        method: 'POST', cache: 'no-store',
+        method: 'POST', cache: 'no-store', signal: ctl.signal,
         headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: PULL_TITLE, body: `Telefondan anlık Ticimax çekme isteği (${new Date().toLocaleString('tr-TR')}). Bilgisayardaki TicimaxYedek programı çekip bu isteği kapatır.` }),
       });
       if (!r.ok) {
-        pullLast = r.status === 401 ? '⚠ Token geçersiz veya süresi dolmuş.'
-          : (r.status === 403 || r.status === 404) ? `⚠ İstek bırakılamadı (GitHub ${r.status}). Telefon token'ına bu depo için <b>Issues: Read and write</b> yetkisi gerekiyor.`
-          : `⚠ İstek bırakılamadı (GitHub ${r.status}).`;
-        pullUi(pullLast); return;
+        let gm = ''; try { const j = await r.json(); gm = j && j.message ? String(j.message) : ''; } catch { /* yok */ }
+        const why = r.status === 401 ? 'Telefondaki token geçersiz ya da süresi dolmuş (Menü → Bağlantı ayarları).'
+          : (r.status === 403 || r.status === 404) ? "Telefondaki token'ın bu depo için <b>Issues: Read and write</b> yetkisi yok."
+          : r.status >= 500 ? 'GitHub şu an yanıt vermiyor; biraz sonra tekrar deneyin.' : '';
+        throw Object.assign(new Error(`GitHub ${r.status}${gm ? ': ' + gm : ''}`), { why });
       }
-      const j = await r.json();
-      localStorage.setItem(LS_PULL, JSON.stringify({ no: j.number, at: Date.now() }));
-      pullLast = null;
-      pullCheck();
-    } catch (e) { pullLast = `⚠ İstek bırakılamadı: ${esc(e.message)}`; pullUi(pullLast); }
+      const j = await r.json().catch(() => null);
+      if (!j || !j.number) throw Object.assign(new Error('yanıtta istek numarası yok'), { why: 'GitHub isteği kaydettiğini doğrulamadı.' });
+      savePull({ no: j.number, at: Date.now() });
+      pullSending = false;
+      pullTimer = setTimeout(pullCheck, 15000);
+    } catch (e) {
+      const why = e.why || (e.name === 'AbortError' ? 'GitHub 20 saniyede yanıt vermedi.'
+        : navigator.onLine === false ? 'Telefon internete bağlı değil.' : "İnternet bağlantısı yok ya da GitHub'a ulaşılamadı.");
+      pullLast = { kind: 'err', at: Date.now(), act: 'Tekrar dene',
+        html: `⚠ <b>İstek gönderilemedi, bilgisayara ulaşmadı.</b> ${why} <span class="sm">(${esc(e.message)})</span>` };
+      if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+    } finally { clearTimeout(to); pullSending = false; pullRender(); }
+  }
+  $('on-pull').onclick = sendPull;
+  $('pullbar-act').onclick = sendPull;
+  $('pullbar-x').onclick = () => {
+    const p = pullPending();
+    if (p) {   // geç kalmış bekleyen istek: kaldırılsın mı?
+      if (!confirm('Bekleyen çekme isteği bu telefonda unutulsun mu? (Bilgisayar sonradan alırsa yine çeker.)')) return;
+      savePull(null); pullStage = ''; clearTimeout(pullTimer); pullTimer = null;
+    }
+    pullLast = null; pullRender();
   };
 
   function onAggregate(orders) {
@@ -1399,7 +1654,6 @@
 
   function renderOnline() {
     if (!onState) onState = onDefaults();
-    if (!pullPending()) pullUi(pullLast);
     const aylar = onIndex ? onIndex.aylar : [];
     if (!onIndex || !aylar.length) {
       $('on-period').textContent = 'Online veri yok';
