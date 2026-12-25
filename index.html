@@ -1,7 +1,15 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-look="cam" data-theme="auto">
 <head>
 <meta charset="utf-8">
+<script>
+  // Görünüm (Cam / Klasik) ve tema (otomatik / gündüz / gece): sayfa çizilmeden uygulanır. Varsayılan <html> etiketinde sabittir.
+  try {
+    var lk = localStorage.getItem('nm.look'), th = localStorage.getItem('nm.theme');
+    if (lk === 'cam' || lk === 'klasik') document.documentElement.setAttribute('data-look', lk);
+    if (th === 'auto' || th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th);
+  } catch (e) {}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mağaza Satış</title>
 <meta name="theme-color" content="#f2f3f7" media="(prefers-color-scheme: light)">
@@ -25,6 +33,12 @@
     --hero-a: #2b84ea; --hero-b: #1757ac;
     --shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 16px rgba(16,24,40,.06);
     --radius: 20px;
+    /* Veri renkleri: klasik görünümde eskisiyle aynı; Cam görünümü kendi renklerini verir */
+    --p-k: var(--accent); --p-n: var(--accent2); --p-b: var(--c3); --p-m: var(--c4);
+    --p-h: var(--general); --p-c: var(--general); --p-d: var(--general); --p-a: var(--general);
+    --g-e: var(--accent); --g-k: var(--accent2); --g-u: var(--c3); --g-c: var(--c4);
+    --k-web: var(--accent); --k-ty: var(--accent2); --k-hb: var(--c3); --k-n11: var(--c4);
+    --bar: var(--accent); --bar-now: var(--accent);
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -320,6 +334,322 @@
   .ptr svg { width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .ptr.ready svg { stroke: var(--ok); }
   .ptr.busy svg { animation: spin .8s linear infinite; }
+  /* Cam görünümüne ait parçalar klasik görünümde gizli */
+  .ki, .lbar, .look-only { display: none; }
+
+  /* =====================================================================
+     CAM GÖRÜNÜMÜ ("Lila Cam"): pastel ışıklı arka plan, buzlu cam kartlar, siyah hap düğmeler.
+     Yalnızca görünüm; tüm kurallar html[data-look="cam"] altında, klasik görünüm aynen durur.
+     ===================================================================== */
+  html[data-look="cam"] {
+    color-scheme: light;
+    --bg:
+      radial-gradient(42% 52% at 6% 8%, rgba(196,182,244,.95), transparent 70%),
+      radial-gradient(36% 46% at 62% 38%, rgba(255,214,196,.85), transparent 70%),
+      radial-gradient(40% 55% at 100% 4%, rgba(246,226,222,.95), transparent 70%),
+      radial-gradient(46% 56% at 100% 100%, rgba(150,192,240,.85), transparent 70%),
+      radial-gradient(48% 56% at -2% 100%, rgba(172,152,214,.9), transparent 72%),
+      linear-gradient(160deg, #d6cff1 0%, #e9dfee 42%, #f2dcd8 64%, #c9d9f1 100%);
+    --wave-op: 1;
+    --page: #e4dcf0; --surface: rgba(255,255,255,.7); --surface2: rgba(38,34,72,.055);
+    --ink: #16151c; --ink2: #5b5869; --ink3: #8e8b9d;
+    --grid: rgba(38,34,72,.09); --axis: rgba(38,34,72,.16); --line: rgba(38,34,72,.09);
+    --accent: #1b1a22; --accent-ink: #1b1a22; --accent-soft: rgba(27,26,34,.07); --accent2: var(--p-a);
+    --general: #bdb8cf; --up: #1e9460; --down: #d2405a; --ok: #1e9460; --c3: var(--p-b); --c4: var(--p-h);
+    --lila: #6a5ccf;
+    --glass: rgba(255,255,255,.56); --glass-b: rgba(255,255,255,.9); --solid: #ffffff; --fill: rgba(38,34,72,.055); --sep: rgba(38,34,72,.09);
+    --sh: inset 0 1px 0 rgba(255,255,255,.95), 0 1px 2px rgba(40,30,90,.04), 0 10px 30px rgba(70,60,140,.08);
+    --btn: #1b1a22; --btn-h: #2d2b37; --btn-ink: #ffffff;
+    --glow-l: rgba(210,196,255,.55); --glow-p: rgba(255,196,214,.55); --glow-b: rgba(176,206,246,.6);
+    --hero-bg:
+      radial-gradient(75% 95% at 100% 0%, rgba(255,190,150,.78), transparent 70%),
+      radial-gradient(60% 70% at 100% 100%, rgba(255,196,214,.62), transparent 72%),
+      radial-gradient(65% 85% at 0% 100%, rgba(210,196,255,.62), transparent 72%),
+      rgba(255,255,255,.58);
+    --hero-ink: #16151c; --chip-bg: rgba(255,255,255,.55); --chip-b: rgba(255,255,255,.85);
+    --drawer: rgba(255,255,255,.62); --seg-on: #ffffff; --seg-sh: 0 1px 2px rgba(40,30,90,.08), 0 4px 12px rgba(70,60,140,.10);
+    --shell: rgba(255,255,255,.28); --shell-b: rgba(255,255,255,.7); --shell-sh: 0 30px 80px rgba(70,60,140,.18);
+    --field: rgba(255,255,255,.72); --ring: rgba(27,26,34,.14);
+    --up-soft: rgba(30,148,96,.13); --down-soft: rgba(210,64,90,.12); --lila-soft: rgba(106,92,207,.12);
+    --bar: #bdb8cf; --bar-now: #1b1a22;
+    /* Veri renkleri: ödeme türleri, cinsiyet, pazaryeri (her biri ayırt edilir, sarı/altın yok) */
+    --p-k: #5856d6; --p-n: #1fa971; --p-b: #0a84ff; --p-m: #ff4f9a; --p-h: #af52de; --p-c: #24b5c2; --p-d: #8e8b9d; --p-a: #ff8466;
+    --g-e: #0a84ff; --g-k: #ff4f9a; --g-u: #24b5c2; --g-c: #af52de;
+    --k-web: #5856d6; --k-ty: #ff8466; --k-hb: #24b5c2; --k-n11: #af52de;
+    --shadow: var(--sh); --radius: 22px;
+  }
+  html[data-look="cam"][data-theme="dark"] {
+    color-scheme: dark;
+    --bg:
+      radial-gradient(42% 52% at 6% 8%, rgba(150,120,240,.30), transparent 70%),
+      radial-gradient(36% 46% at 62% 38%, rgba(255,184,152,.10), transparent 70%),
+      radial-gradient(46% 56% at 100% 100%, rgba(110,160,240,.24), transparent 70%),
+      radial-gradient(48% 56% at -2% 100%, rgba(140,110,220,.22), transparent 72%),
+      linear-gradient(160deg, #1c1930, #15131f 55%, #0f0e17);
+    --wave-op: .38;
+    --page: #15131f; --surface: rgba(255,255,255,.08); --surface2: rgba(230,225,255,.06);
+    --ink: #f3f1fa; --ink2: #b5b1c7; --ink3: #827e96;
+    --grid: rgba(230,225,255,.09); --axis: rgba(230,225,255,.16); --line: rgba(230,225,255,.09);
+    --accent: #f1eff8; --accent-ink: #c9bcff; --accent-soft: rgba(201,188,255,.13);
+    --general: rgba(201,188,255,.38); --up: #6ad39c; --down: #ff8496; --ok: #6ad39c; --lila: #c9bcff;
+    --glass: rgba(34,31,50,.58); --glass-b: rgba(255,255,255,.08); --solid: #25223a; --fill: rgba(230,225,255,.06); --sep: rgba(230,225,255,.09);
+    --sh: inset 0 1px 0 rgba(255,255,255,.06), 0 14px 36px rgba(0,0,0,.32);
+    --btn: #f1eff8; --btn-h: #ffffff; --btn-ink: #16151c;
+    --glow-l: rgba(150,125,255,.20); --glow-p: rgba(255,140,180,.14); --glow-b: rgba(110,160,240,.18);
+    --hero-bg:
+      radial-gradient(75% 95% at 100% 0%, rgba(255,184,152,.26), transparent 70%),
+      radial-gradient(65% 85% at 0% 100%, rgba(150,120,240,.30), transparent 72%),
+      linear-gradient(135deg, #2e2a45, #1d1b2c);
+    --hero-ink: #ffffff; --chip-bg: rgba(255,255,255,.08); --chip-b: rgba(255,255,255,.10);
+    --drawer: rgba(30,27,46,.72); --seg-on: rgba(255,255,255,.16); --seg-sh: 0 1px 2px rgba(0,0,0,.3);
+    --shell: rgba(255,255,255,.035); --shell-b: rgba(255,255,255,.08); --shell-sh: 0 30px 80px rgba(0,0,0,.45);
+    --field: rgba(255,255,255,.06); --ring: rgba(201,188,255,.28);
+    --up-soft: rgba(106,211,156,.16); --down-soft: rgba(255,132,150,.16); --lila-soft: rgba(201,188,255,.14);
+    --bar: rgba(201,188,255,.38); --bar-now: #c9bcff;
+    --p-k: #8e8cff; --p-n: #4fd496; --p-b: #5eb0ff; --p-m: #ff7eb6; --p-h: #cf8cff; --p-c: #5fd6df; --p-d: #a29fb3; --p-a: #ffa08a;
+    --g-e: #5eb0ff; --g-k: #ff7eb6; --g-u: #5fd6df; --g-c: #cf8cff;
+    --k-web: #8e8cff; --k-ty: #ffa08a; --k-hb: #5fd6df; --k-n11: #cf8cff;
+  }
+  @media (prefers-color-scheme: dark) {
+    html[data-look="cam"][data-theme="auto"] {
+      color-scheme: dark;
+      --bg:
+        radial-gradient(42% 52% at 6% 8%, rgba(150,120,240,.30), transparent 70%),
+        radial-gradient(36% 46% at 62% 38%, rgba(255,184,152,.10), transparent 70%),
+        radial-gradient(46% 56% at 100% 100%, rgba(110,160,240,.24), transparent 70%),
+        radial-gradient(48% 56% at -2% 100%, rgba(140,110,220,.22), transparent 72%),
+        linear-gradient(160deg, #1c1930, #15131f 55%, #0f0e17);
+      --wave-op: .38;
+      --page: #15131f; --surface: rgba(255,255,255,.08); --surface2: rgba(230,225,255,.06);
+      --ink: #f3f1fa; --ink2: #b5b1c7; --ink3: #827e96;
+      --grid: rgba(230,225,255,.09); --axis: rgba(230,225,255,.16); --line: rgba(230,225,255,.09);
+      --accent: #f1eff8; --accent-ink: #c9bcff; --accent-soft: rgba(201,188,255,.13);
+      --general: rgba(201,188,255,.38); --up: #6ad39c; --down: #ff8496; --ok: #6ad39c; --lila: #c9bcff;
+      --glass: rgba(34,31,50,.58); --glass-b: rgba(255,255,255,.08); --solid: #25223a; --fill: rgba(230,225,255,.06); --sep: rgba(230,225,255,.09);
+      --sh: inset 0 1px 0 rgba(255,255,255,.06), 0 14px 36px rgba(0,0,0,.32);
+      --btn: #f1eff8; --btn-h: #ffffff; --btn-ink: #16151c;
+      --glow-l: rgba(150,125,255,.20); --glow-p: rgba(255,140,180,.14); --glow-b: rgba(110,160,240,.18);
+      --hero-bg:
+        radial-gradient(75% 95% at 100% 0%, rgba(255,184,152,.26), transparent 70%),
+        radial-gradient(65% 85% at 0% 100%, rgba(150,120,240,.30), transparent 72%),
+        linear-gradient(135deg, #2e2a45, #1d1b2c);
+      --hero-ink: #ffffff; --chip-bg: rgba(255,255,255,.08); --chip-b: rgba(255,255,255,.10);
+      --drawer: rgba(30,27,46,.72); --seg-on: rgba(255,255,255,.16); --seg-sh: 0 1px 2px rgba(0,0,0,.3);
+      --shell: rgba(255,255,255,.035); --shell-b: rgba(255,255,255,.08); --shell-sh: 0 30px 80px rgba(0,0,0,.45);
+      --field: rgba(255,255,255,.06); --ring: rgba(201,188,255,.28);
+      --up-soft: rgba(106,211,156,.16); --down-soft: rgba(255,132,150,.16); --lila-soft: rgba(201,188,255,.14);
+      --bar: rgba(201,188,255,.38); --bar-now: #c9bcff;
+      --p-k: #8e8cff; --p-n: #4fd496; --p-b: #5eb0ff; --p-m: #ff7eb6; --p-h: #cf8cff; --p-c: #5fd6df; --p-d: #a29fb3; --p-a: #ffa08a;
+      --g-e: #5eb0ff; --g-k: #ff7eb6; --g-u: #5fd6df; --g-c: #cf8cff;
+      --k-web: #8e8cff; --k-ty: #ffa08a; --k-hb: #5fd6df; --k-n11: #cf8cff;
+    }
+  }
+
+  /* ---- Arka plan: pastel ışıklar + iki ipek dalga (sabit katmanlar) ---- */
+  html[data-look="cam"] { background: var(--page); }
+  html[data-look="cam"] body { background: transparent; font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif; letter-spacing: -0.005em; }
+  html[data-look="cam"] body::before, html[data-look="cam"] body::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
+  html[data-look="cam"] body::before { z-index: -2; background: var(--bg); }
+  html[data-look="cam"] body::after { z-index: -1; opacity: var(--wave-op); background: no-repeat center / cover url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='white' stroke-linecap='round'%3E%3Cpath d='M-120 650 C 240 430 560 830 900 570 S 1380 300 1580 430' stroke-width='112' stroke-opacity='.12'/%3E%3Cpath d='M-120 716 C 240 496 560 896 900 636 S 1380 366 1580 496' stroke-width='2.6' stroke-opacity='.5'/%3E%3Cpath d='M-140 170 C 210 30 520 330 860 190 S 1300 -30 1600 110' stroke-width='96' stroke-opacity='.11'/%3E%3Cpath d='M-140 232 C 210 92 520 392 860 252 S 1300 32 1600 172' stroke-width='2.2' stroke-opacity='.46'/%3E%3C/g%3E%3C/svg%3E"); }
+
+  /* ---- Masaüstü: uygulama yüzen büyük cam pencerede ---- */
+  @media (min-width: 720px) {
+    html[data-look="cam"] .wrap { max-width: 640px; margin: 14px auto; padding: 0 22px 22px; border-radius: 30px;
+      background: var(--shell); border: 1px solid var(--shell-b); box-shadow: var(--shell-sh);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); overflow: clip; }
+    html[data-look="cam"] header.top { margin: 0 -22px; padding-left: 22px; padding-right: 22px; }
+  }
+
+  /* ---- Başlık ---- */
+  html[data-look="cam"] header.top { background: transparent; -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--page) 55%, transparent), color-mix(in srgb, var(--page) 18%, transparent)); }
+  @media (max-width: 719px) { html[data-look="cam"] header.top { margin: 0 -16px; padding-left: 16px; padding-right: 16px; } }
+  html[data-look="cam"] .eyebrow { color: var(--ink3); font-weight: 600; letter-spacing: .06em; }
+  html[data-look="cam"] .store { font-weight: 760; letter-spacing: -0.03em; }
+  html[data-look="cam"] .storesel .chev { stroke: var(--ink2); stroke-width: 2.2; }
+  html[data-look="cam"] .sdots i { background: var(--sep); background: color-mix(in srgb, var(--ink) 18%, transparent); }
+  html[data-look="cam"] .sdots i.on { background: var(--btn); }
+  html[data-look="cam"] .dot { background: var(--ok); }
+  html[data-look="cam"] .iconbtn { background: var(--glass); border: 1px solid var(--glass-b); box-shadow: var(--sh);
+    -webkit-backdrop-filter: blur(22px) saturate(1.35); backdrop-filter: blur(22px) saturate(1.35); }
+  html[data-look="cam"] .iconbtn svg { stroke: var(--ink); stroke-width: 1.8; }
+  html[data-look="cam"] .menubtn .badge { box-shadow: 0 0 0 2px var(--solid); }
+
+  /* ---- Sekmeler: segment (dolgulu hap içinde, seçili olan beyaz kart) ---- */
+  html[data-look="cam"] .tabs { background: var(--fill); border-radius: 999px; padding: 4px; border: 1px solid var(--glass-b);
+    background: color-mix(in srgb, var(--glass) 70%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  html[data-look="cam"] .tabs .pill { top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 6); border-radius: 999px; background: var(--btn);
+    box-shadow: 0 4px 14px rgba(27,26,34,.22); transition: transform .42s cubic-bezier(.34,1.32,.5,1); }
+  html[data-look="cam"] .tabs button { border-radius: 999px; font-weight: 600; color: var(--ink2); }
+  html[data-look="cam"] .tabs button[aria-selected="true"] { color: var(--btn-ink); }
+
+  /* ---- Uyarı / durum şeritleri: lila tonda ---- */
+  html[data-look="cam"] .banner, html[data-look="cam"] .pullbar { border-radius: 16px; background: var(--lila-soft); color: var(--ink);
+    border: 1px solid var(--glass-b); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  html[data-look="cam"] .banner.err, html[data-look="cam"] .pullbar.err { background: var(--down-soft); color: var(--down); box-shadow: none; }
+  html[data-look="cam"] .pullbar.ok { background: var(--up-soft); color: var(--up); }
+  html[data-look="cam"] .pullbar button { border-radius: 999px; background: var(--solid); }
+  html[data-look="cam"] .pullbar button.x { background: transparent; }
+  html[data-look="cam"] .pullbar.err #pullbar-act { background: var(--btn); color: var(--btn-ink); }
+
+  /* ---- Kartlar: buzlu cam + köşede yansıyan renkli ışık ---- */
+  html[data-look="cam"] .card, html[data-look="cam"] .kpi, html[data-look="cam"] .dr-group {
+    --glow: var(--glow-l); --gx: 100%; --gy: 0%;
+    background: radial-gradient(88% 88% at var(--gx) var(--gy), var(--glow), transparent 70%), var(--glass);
+    border: 1px solid var(--glass-b); box-shadow: var(--sh);
+    -webkit-backdrop-filter: blur(22px) saturate(1.35); backdrop-filter: blur(22px) saturate(1.35); }
+  html[data-look="cam"] .card { border-radius: 22px; padding: 18px; margin-top: 14px; }
+  html[data-look="cam"] .card:nth-child(3n+1) { --glow: var(--glow-p); --gx: 0%; --gy: 0%; }
+  html[data-look="cam"] .card:nth-child(3n+2) { --glow: var(--glow-b); --gx: 100%; --gy: 100%; }
+  html[data-look="cam"] .card:nth-child(3n) { --glow: var(--glow-l); --gx: 100%; --gy: 0%; }
+  html[data-look="cam"] .card-h h2 { font-size: 16.5px; font-weight: 700; letter-spacing: -0.02em; }
+  html[data-look="cam"] .card-h .meta { color: var(--ink3); }
+  html[data-look="cam"] .fade { animation: camIn .38s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes camIn { from { opacity: 0; transform: translateY(8px) scale(.995); } to { opacity: 1; transform: none; } }
+
+  /* ---- Ana ciro kartı (hero): beyaz cam + şeftali / pembe / lila ışık, koyu yazı ---- */
+  html[data-look="cam"] .hero { color: var(--hero-ink); background: var(--hero-bg); border: 1px solid var(--glass-b); border-radius: 26px;
+    padding: 20px 20px 18px; margin-top: 14px; box-shadow: var(--sh);
+    -webkit-backdrop-filter: blur(22px) saturate(1.35); backdrop-filter: blur(22px) saturate(1.35); }
+  html[data-look="cam"] .hero .period { opacity: 1; color: color-mix(in srgb, var(--hero-ink) 62%, transparent); font-weight: 600; }
+  html[data-look="cam"] .hero .big { font-size: clamp(34px, 11.5vw, 50px); font-weight: 760; letter-spacing: -0.045em; }
+  html[data-look="cam"] .hero .big small { opacity: .55; font-weight: 600; }
+  html[data-look="cam"] .hero .sub { opacity: 1; color: color-mix(in srgb, var(--hero-ink) 60%, transparent); }
+  html[data-look="cam"] .chip { background: var(--chip-bg); border: 1px solid var(--chip-b); border-radius: 16px; padding: 9px 12px; }
+  html[data-look="cam"] .chip .cs { opacity: 1; color: color-mix(in srgb, var(--hero-ink) 58%, transparent); }
+  html[data-look="cam"] .chip .cd { background: var(--fill); color: var(--ink2); padding: 2px 8px; }
+  html[data-look="cam"] .chip .cd.up { background: var(--up-soft); color: var(--up); }
+  html[data-look="cam"] .chip .cd.down { background: var(--down-soft); color: var(--down); }
+  html[data-look="cam"] .chip .cd.flat { background: var(--fill); color: var(--ink2); }
+
+  /* ---- Göstergeler: yuvarlak ikon kutusu + büyük rakam ---- */
+  html[data-look="cam"] .kpis { gap: 10px; margin-top: 12px; }
+  html[data-look="cam"] .kpi { border-radius: 20px; padding: 12px 12px 11px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; }
+  html[data-look="cam"] .kpi:nth-child(1) { --glow: var(--glow-l); }
+  html[data-look="cam"] .kpi:nth-child(2) { --glow: var(--glow-p); --gx: 0%; }
+  html[data-look="cam"] .kpi:nth-child(3) { --glow: var(--glow-b); --gy: 100%; }
+  html[data-look="cam"] .kpi:nth-child(4) { --glow: var(--glow-p); --gx: 0%; --gy: 100%; }
+  html[data-look="cam"] .ki { display: grid; place-items: center; grid-row: span 2; width: 38px; height: 38px; border-radius: 50%;
+    background: var(--solid); box-shadow: 0 1px 2px rgba(40,30,90,.06), 0 0 0 1px var(--sep); color: var(--ink); }
+  html[data-look="cam"] .ki svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  html[data-look="cam"] .kpi .k { color: var(--ink3); font-weight: 600; font-size: 12px; }
+  html[data-look="cam"] .kpi .v { font-size: clamp(16px, 5vw, 21px); font-weight: 750; letter-spacing: -0.03em; overflow: visible; text-overflow: clip; }
+
+  /* ---- Grafik ---- */
+  html[data-look="cam"] .readout { display: inline-block; max-width: 100%; padding: 5px 11px; border-radius: 999px; background: var(--btn); color: var(--btn-ink); font-size: 12.5px; margin: -2px 0 8px; }
+  html[data-look="cam"] .readout b { color: inherit; }
+  html[data-look="cam"] .readout:empty { display: none; }
+  html[data-look="cam"] .chart text { fill: var(--ink3); }
+  html[data-look="cam"] summary { color: var(--ink); }
+
+  /* ---- Listeler (marka, ürün, kategori): ince siyah çubuklar ---- */
+  html[data-look="cam"] .rank { border-radius: 50%; background: var(--btn); color: var(--btn-ink); }
+  html[data-look="cam"] .item.general .rank { background: var(--fill); color: var(--ink2); }
+  html[data-look="cam"] .item .name { font-weight: 600; letter-spacing: -0.01em; }
+  html[data-look="cam"] .track { height: 6px; border-radius: 999px; background: var(--fill); }
+  html[data-look="cam"] .track i { background: var(--accent); border-radius: 999px; }
+  html[data-look="cam"] .item.general .track i { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, transparent) 0 4px, color-mix(in srgb, var(--accent) 18%, transparent) 4px 8px); }
+  html[data-look="cam"] .tag { background: var(--fill); color: var(--ink2); border-radius: 999px; }
+  html[data-look="cam"] .more { border-radius: 999px; background: var(--chip-bg); border: 1px solid var(--sep); color: var(--ink); font-weight: 650; }
+
+  /* ---- Oran çubuğu + ayrıntılı renkli lejant (ödeme türleri, cinsiyet, pazaryeri) ---- */
+  html[data-look="cam"] .split { height: 14px; gap: 3px; border-radius: 999px; background: var(--fill); }
+  html[data-look="cam"] .split i:first-child { border-radius: 999px 0 0 999px; }
+  html[data-look="cam"] .split i:last-child { border-radius: 0 999px 999px 0; }
+  html[data-look="cam"] .split i:only-child { border-radius: 999px; }
+  html[data-look="cam"] .legend { gap: 8px; margin-top: 14px; }
+  html[data-look="cam"] .legend > div { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 10px; row-gap: 7px; align-items: center;
+    padding: 10px 12px; border-radius: 16px; background: var(--chip-bg); border: 1px solid var(--chip-b); }
+  html[data-look="cam"] .legend .sw { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 0%, transparent); }
+  html[data-look="cam"] .legend .ln { font-weight: 600; font-size: 13.5px; line-height: 1.25; overflow-wrap: anywhere; }
+  html[data-look="cam"] .legend .lv { font-size: 14px; }
+  html[data-look="cam"] .legend .lp { width: auto; min-width: 38px; padding: 2px 7px; border-radius: 999px; background: var(--fill); color: var(--ink2); font-weight: 650; text-align: center; }
+  html[data-look="cam"] .lbar { display: block; grid-column: 1 / -1; height: 5px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+  html[data-look="cam"] .lbar i { display: block; height: 100%; border-radius: 999px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+  html[data-look="cam"] .paynote { border-top: 0; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: var(--lila-soft); color: var(--ink2); }
+  html[data-look="cam"] .keys i { border-radius: 50%; }
+
+  /* ---- Fiş / sipariş satırları: satır kartları ---- */
+  html[data-look="cam"] .recent { gap: 8px; }
+  html[data-look="cam"] .recent .r, html[data-look="cam"] .recent .r:first-child, html[data-look="cam"] .recent .r:last-child {
+    padding: 10px 12px; border: 1px solid var(--chip-b); border-radius: 16px; background: var(--chip-bg); transition: background .2s, transform .18s; }
+  html[data-look="cam"] .recent .r[role="button"] { cursor: pointer; }
+  html[data-look="cam"] .recent .r.open { border-bottom-color: var(--chip-b); border-radius: 16px 16px 8px 8px; background: var(--solid); }
+  @media (hover: hover) { html[data-look="cam"] .recent .r:hover { background: color-mix(in srgb, var(--solid) 80%, transparent); } }
+  html[data-look="cam"] .av { width: 42px; height: 42px; border-radius: 13px; background: var(--accent-soft); color: var(--ink); font-weight: 700; }
+  html[data-look="cam"] .av.g { background: var(--fill); color: var(--ink2); }
+  html[data-look="cam"] .recent .what { font-weight: 600; }
+  html[data-look="cam"] .recent .val { font-weight: 750; letter-spacing: -0.02em; }
+  html[data-look="cam"] .rc-lines, html[data-look="cam"] .on-detail { margin: -4px 0 0; padding: 10px 14px; border-radius: 8px 8px 16px 16px; background: var(--solid);
+    border: 1px solid var(--chip-b); border-top: 0; }
+  html[data-look="cam"] .seg { background: var(--fill); padding: 4px; border-radius: 999px; gap: 4px; }
+  html[data-look="cam"] .seg button { background: transparent; color: var(--ink2); }
+  html[data-look="cam"] .seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--ink); box-shadow: var(--seg-sh); }
+  html[data-look="cam"] .foot { color: var(--ink3); }
+
+  /* ---- Formlar ve tarih seçimi ---- */
+  html[data-look="cam"] .range input[type="date"], html[data-look="cam"] .range select, html[data-look="cam"] .setup input,
+  html[data-look="cam"] #push-code { border-radius: 12px !important; border: 1px solid var(--sep) !important; background: var(--field) !important; color: var(--ink) !important; transition: border-color .15s, box-shadow .15s; }
+  html[data-look="cam"] .range input[type="date"]:focus, html[data-look="cam"] .range select:focus, html[data-look="cam"] .setup input:focus {
+    outline: none; border-color: var(--accent) !important; box-shadow: 0 0 0 4px var(--ring); }
+  html[data-look="cam"] .quick button { background: var(--chip-bg); border: 1px solid var(--sep); color: var(--ink); }
+  html[data-look="cam"] .quick button:active { background: var(--btn); color: var(--btn-ink); }
+
+  /* ---- Düğmeler: hepsi hap; ana düğme siyah (gece beyaz) ---- */
+  html[data-look="cam"] .btn-p, html[data-look="cam"] .setup .btn { border-radius: 999px; background: var(--btn); color: var(--btn-ink); -webkit-text-fill-color: currentColor;
+    box-shadow: 0 6px 18px rgba(27,26,34,.18); transition: background .2s, transform .18s cubic-bezier(.2,.9,.3,1.4); }
+  @media (hover: hover) { html[data-look="cam"] .btn-p:hover, html[data-look="cam"] .setup .btn:hover { background: var(--btn-h); } }
+  html[data-look="cam"] .btn-p:disabled { background: var(--fill); color: var(--ink3); box-shadow: none; }
+  html[data-look="cam"] .setup .btn.secondary { background: var(--chip-bg); color: var(--down); border: 1px solid var(--sep); box-shadow: none; }
+  html[data-look="cam"] .setup .backtop, html[data-look="cam"] .setup #back { color: var(--ink); }
+  html[data-look="cam"] .setup .brand b { letter-spacing: -0.03em; }
+  html[data-look="cam"] .setup .brand b i { font-family: ui-serif, 'New York', Georgia, serif; font-style: italic; font-weight: 500; }
+  html[data-look="cam"] .setup .brand img { border-radius: 14px; box-shadow: var(--sh); }
+  html[data-look="cam"] :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* ---- Dokunuş: Apple tarzı yaylı basma ---- */
+  html[data-look="cam"] :is(.iconbtn, .btn-p, .setup .btn, .more, .quick button, .seg button, .dr-item, .pullbar button, .recent .r[role="button"], .item.tap) {
+    transition: transform .22s cubic-bezier(.2,.9,.3,1.4), background-color .2s, color .2s; }
+  html[data-look="cam"] :is(.iconbtn, .btn-p, .setup .btn, .more, .quick button, .seg button, .pullbar button):active { transform: scale(.95); }
+  html[data-look="cam"] :is(.dr-item, .recent .r[role="button"], .item.tap):active { transform: scale(.98); }
+  html[data-look="cam"] .tabs button:active { transform: scale(.94); transition: transform .12s; }
+
+  /* ---- Menü: soldan cam çekmece, seçili öğe siyah hap ---- */
+  html[data-look="cam"] .scrim { background: rgba(30,24,60,.22); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  html[data-look="cam"] .drawer { background: var(--drawer); -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3);
+    border-radius: 0 24px 24px 0; border: 1px solid var(--glass-b); border-left: 0; box-shadow: 0 30px 80px rgba(40,30,90,.25);
+    transition: transform .42s cubic-bezier(.32,1.1,.5,1), visibility 0s linear .42s; }
+  html[data-look="cam"] .drawer.open { transition: transform .42s cubic-bezier(.32,1.1,.5,1), visibility 0s; }
+  html[data-look="cam"] .dr-head b { letter-spacing: -0.02em; }
+  html[data-look="cam"] .dr-head img { border-radius: 12px; box-shadow: var(--sh); }
+  html[data-look="cam"] .dr-sec { color: var(--ink3); letter-spacing: .06em; }
+  html[data-look="cam"] .dr-group { border-radius: 20px; padding: 5px; --glow: var(--glow-l); }
+  html[data-look="cam"] .dr-item { border-top: 0; border-radius: 15px; min-height: 52px; padding: 8px 10px; }
+  html[data-look="cam"] .dr-item:active { background: var(--fill); }
+  html[data-look="cam"] .dr-item .ic { border-radius: 50%; background: var(--solid); color: var(--ink2); box-shadow: 0 0 0 1px var(--sep); }
+  html[data-look="cam"] .dr-item .ic svg { stroke-width: 1.8; }
+  html[data-look="cam"] .dr-item .tx span { color: var(--ink3); }
+  html[data-look="cam"] .dr-item .go { color: var(--ink3); }
+  html[data-look="cam"] .dr-item[aria-checked="true"] { background: var(--btn); color: var(--btn-ink); box-shadow: 0 6px 16px rgba(27,26,34,.22); }
+  html[data-look="cam"] .dr-item[aria-checked="true"] .tx b, html[data-look="cam"] .dr-item[aria-checked="true"] .chk { color: var(--btn-ink); }
+  html[data-look="cam"] .dr-item[aria-checked="true"] .tx span { color: color-mix(in srgb, var(--btn-ink) 65%, transparent); }
+  html[data-look="cam"] .dr-item[aria-checked="true"] .ic { background: color-mix(in srgb, var(--btn-ink) 14%, transparent); color: var(--btn-ink); box-shadow: none; }
+  html[data-look="cam"] .dr-pull { padding: 12px; }
+  /* Görünüm seçimi (menüde) */
+  .look-row { display: grid; gap: 8px; padding: 10px 12px 12px; }
+  .look-row .lt { font-size: 12.5px; color: var(--ink3); font-weight: 600; }
+  .look-row .seg { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+  html[data-look="cam"] .look-only { display: grid; }
+
+  /* ---- Yenileme göstergesi ---- */
+  html[data-look="cam"] .ptr { background: var(--glass); border: 1px solid var(--glass-b); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  html[data-look="cam"] .ptr svg { stroke: var(--ink); stroke-width: 1.8; }
+
+  /* Bulanıklığı desteklemeyen tarayıcılarda cam yerine düz yarı opak yüzey */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    html[data-look="cam"] { --glass: rgba(255,255,255,.86); --drawer: rgba(255,255,255,.95); }
+    html[data-look="cam"][data-theme="dark"] { --glass: rgba(34,31,50,.94); --drawer: rgba(30,27,46,.97); }
+  }
 </style>
 </head>
 <body>
@@ -363,6 +693,24 @@
       <span class="go" aria-hidden="true">›</span>
     </button>
   </div>
+  <div class="dr-sec">Görünüm</div>
+  <div class="dr-group">
+    <div class="look-row">
+      <div class="lt">Tasarım</div>
+      <div class="seg" id="look-seg" role="group" aria-label="Tasarım" style="--n:2">
+        <button type="button" data-look="cam" aria-pressed="false">Cam</button>
+        <button type="button" data-look="klasik" aria-pressed="false">Klasik</button>
+      </div>
+    </div>
+    <div class="look-row look-only">
+      <div class="lt">Tema</div>
+      <div class="seg" id="theme-seg" role="group" aria-label="Tema">
+        <button type="button" data-theme="auto" aria-pressed="false">Otomatik</button>
+        <button type="button" data-theme="light" aria-pressed="false">Gündüz</button>
+        <button type="button" data-theme="dark" aria-pressed="false">Gece</button>
+      </div>
+    </div>
+  </div>
   <div class="dr-foot" id="dr-foot">Mağaza: Nebim V3 · Online: Ticimax</div>
 </nav>
 
@@ -371,7 +719,7 @@
   <!-- ===== Ayarlar ===== -->
   <section id="setup" class="setup" hidden>
     <button type="button" class="backtop" id="back-top" hidden aria-label="Rapora geri dön"><svg viewBox="0 0 12 20" width="12" height="20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rapor</span></button>
-    <div class="brand"><img src="icons/icon-192.png" alt=""><b>Mağaza Satış</b></div>
+    <div class="brand"><img src="icons/icon-192.png" alt=""><b>Mağaza <i>Satış</i></b></div>
     <div class="card">
       <p>Bilgiler yalnızca bu telefonda saklanır. Buraya <b>yalnızca okuma</b> yetkili (Contents: Read-only) ayrı bir token girin; bilgisayardaki yazma token'ını kullanmayın.</p>
       <label for="f-owner">GitHub kullanıcı / kuruluş adı</label>
@@ -468,10 +816,10 @@
       </div>
 
       <div class="kpis">
-        <div class="kpi"><div class="k">Adet</div><div class="v" id="t-qty">—</div></div>
-        <div class="kpi"><div class="k">Fiş</div><div class="v" id="t-rc">—</div></div>
-        <div class="kpi"><div class="k">Ort. sepet</div><div class="v" id="t-avg">—</div></div>
-        <div class="kpi"><div class="k">İade</div><div class="v" id="t-ret">—</div></div>
+        <div class="kpi"><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span><div class="k">Adet</div><div class="v" id="t-qty">—</div></div>
+        <div class="kpi"><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><div class="k">Fiş</div><div class="v" id="t-rc">—</div></div>
+        <div class="kpi"><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><div class="k">Ort. sepet</div><div class="v" id="t-avg">—</div></div>
+        <div class="kpi"><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></span><div class="k">İade</div><div class="v" id="t-ret">—</div></div>
       </div>
 
       <div class="card" id="paycard">
@@ -528,10 +876,10 @@
         <div class="sub" id="on-sub">Online satış · KDV dahil · iptal/iade hariç</div>
       </div>
       <div class="kpis">
-        <div class="kpi"><div class="k">Satılan adet</div><div class="v" id="on-qty">—</div></div>
-        <div class="kpi"><div class="k">Sipariş</div><div class="v" id="on-orders">—</div></div>
-        <div class="kpi"><div class="k">Ortalama sipariş</div><div class="v" id="on-avg">—</div></div>
-        <div class="kpi"><div class="k">İptal / iade</div><div class="v" id="on-cancel">—</div></div>
+        <div class="kpi"><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span><div class="k">Satılan adet</div><div class="v" id="on-qty">—</div></div>
+        <div class="kpi"><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><div class="k">Sipariş</div><div class="v" id="on-orders">—</div></div>
+        <div class="kpi"><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><div class="k">Ortalama sipariş</div><div class="v" id="on-avg">—</div></div>
+        <div class="kpi"><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg></span><div class="k">İptal / iade</div><div class="v" id="on-cancel">—</div></div>
       </div>
 
       <div class="card range on-filters">
@@ -569,10 +917,10 @@
         <div class="sub" id="a-sub"></div>
       </div>
       <div class="kpis">
-        <div class="kpi"><div class="k">Satılan adet</div><div class="v" id="a-qty">—</div></div>
-        <div class="kpi"><div class="k">Fiş + sipariş</div><div class="v" id="a-n">—</div></div>
-        <div class="kpi"><div class="k" id="a-store-k">Mağaza</div><div class="v" id="a-store">—</div></div>
-        <div class="kpi"><div class="k">Online</div><div class="v" id="a-online">—</div></div>
+        <div class="kpi"><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span><div class="k">Satılan adet</div><div class="v" id="a-qty">—</div></div>
+        <div class="kpi"><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><div class="k">Fiş + sipariş</div><div class="v" id="a-n">—</div></div>
+        <div class="kpi"><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6z"/><path d="M10 20v-5h4v5"/></svg></span><div class="k" id="a-store-k">Mağaza</div><div class="v" id="a-store">—</div></div>
+        <div class="kpi"><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><div class="k">Online</div><div class="v" id="a-online">—</div></div>
       </div>
 
       <div class="card">
@@ -595,7 +943,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 15;   // sw.js içindeki önbellek sürümüyle (nm-shell-v15) aynı tutun
+  const APP_VER = 17;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -1058,7 +1406,7 @@
     if (!base) return el('span', { class: 'cd flat', text: cur ? 'yeni' : '—' });
     const p = ((cur - base) / Math.abs(base)) * 100;
     if (Math.abs(p) < 0.5) return el('span', { class: 'cd flat', text: '● %0' });
-    return el('span', { class: 'cd', text: `${p > 0 ? '▲' : '▼'} %${nf0.format(Math.abs(p))}` });
+    return el('span', { class: `cd ${p > 0 ? 'up' : 'down'}`, text: `${p > 0 ? '▲' : '▼'} %${nf0.format(Math.abs(p))}` });
   }
 
   // ---------- Tarih aralığı (Tarih sekmesi) ----------
@@ -1387,9 +1735,9 @@
   }
 
   // Renk varlığa bağlı, sıraya değil: Erkek her zaman mavi, Kadın her zaman turuncu.
-  const GENDER_COLOR = { 'Erkek': 'var(--accent)', 'Kadın': 'var(--accent2)', 'Unisex': 'var(--c3)', 'Çocuk': 'var(--c4)' };
+  const GENDER_COLOR = { 'Erkek': 'var(--g-e)', 'Kadın': 'var(--g-k)', 'Unisex': 'var(--g-u)', 'Çocuk': 'var(--g-c)' };
   const PROCESS_COLOR = { R: 'var(--accent)', RI: 'var(--accent2)' };
-  const PAY_COLOR = { K: 'var(--accent)', N: 'var(--accent2)', B: 'var(--c3)', M: 'var(--c4)' };
+  const PAY_COLOR = { K: 'var(--p-k)', N: 'var(--p-n)', B: 'var(--p-b)', M: 'var(--p-m)', H: 'var(--p-h)', C: 'var(--p-c)', D: 'var(--p-d)', A: 'var(--p-a)' };
 
   function renderSplit(box, items, colorOf, aria, unitOf) {
     box.replaceChildren();
@@ -1403,8 +1751,11 @@
       const seg = el('i'); seg.style.width = `${(x.gross / total) * 100}%`; seg.style.background = color;
       split.append(seg);
       const sw = el('span', { class: 'sw' }); sw.style.background = color;
+      // Cam görünümünde her satırın altında kendi renginde oran çubuğu (klasikte gizli)
+      const lb = el('i'); lb.style.width = `${(x.gross / total) * 100}%`; lb.style.background = color;
       legend.append(el('div', {}, sw, el('span', { class: 'ln', text: `${x.name} · ${unitOf ? unitOf(x) : `${qty(x.qty)} adet`}` }),
-        el('span', { class: 'lv', text: tl(x.gross) }), el('span', { class: 'lp', text: `%${nf0.format((x.gross / total) * 100)}` })));
+        el('span', { class: 'lv', text: tl(x.gross) }), el('span', { class: 'lp', text: `%${nf0.format((x.gross / total) * 100)}` }),
+        el('span', { class: 'lbar', 'aria-hidden': 'true' }, lb)));
     }
     box.append(split, legend);
   }
@@ -1479,7 +1830,7 @@
   // online/YYYY-MM.json: { s: [[id, no, tarih, saat, durum, iptal, kanal, kanalHam, [[stok, ad, marka, adet, tutar, satirIptal]]]] }
   const LS_ON = 'nm.online';
   const NO_BRAND = '(Markasız)';
-  const KANAL_COLOR = { 'Web sitesi': 'var(--accent)', 'Trendyol': 'var(--accent2)', 'Hepsiburada': 'var(--c3)', 'n11': 'var(--c4)' };
+  const KANAL_COLOR = { 'Web sitesi': 'var(--k-web)', 'Trendyol': 'var(--k-ty)', 'Hepsiburada': 'var(--k-hb)', 'n11': 'var(--k-n11)' };
   let onIndex = null, onState = null, onLimit = 30, onAllBrands = false;
   const onMonthCache = new Map();
 
@@ -1921,6 +2272,9 @@
     svg.append(mk('line', { x1: padL, x2: W - padR, y1: y(0), y2: y(0), stroke: 'var(--axis)', 'stroke-width': 1 }));
 
     const bars = [];
+    // Bulunulan dönem (son dolu, gelecekte olmayan sütun) vurgulu, geçmiş dönemler soluk renkte
+    let nowIdx = -1;
+    for (let i = items.length - 1; i >= 0; i--) if (!items[i].future && items[i].value !== 0) { nowIdx = i; break; }
     items.forEach((it, i) => {
       const cx = padL + band * i + band / 2, x0 = cx - bw / 2;
       if (it.value !== 0) {
@@ -1930,7 +2284,7 @@
         const d = up
           ? `M${x0},${y0} V${yt + r} Q${x0},${yt} ${x0 + r},${yt} H${x0 + bw - r} Q${x0 + bw},${yt} ${x0 + bw},${yt + r} V${y0} Z`
           : `M${x0},${y0} V${yt - r} Q${x0},${yt} ${x0 + r},${yt} H${x0 + bw - r} Q${x0 + bw},${yt} ${x0 + bw},${yt - r} V${y0} Z`;
-        const p = mk('path', { d, fill: 'var(--accent)', class: 'bar' });
+        const p = mk('path', { d, fill: i === nowIdx ? 'var(--bar-now)' : 'var(--bar)', class: 'bar' });
         p.style.animationDelay = `${Math.min(i * 18, 300)}ms`;
         bars[i] = p; svg.append(p);
       }
@@ -1982,6 +2336,22 @@
   }
 
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const P = data && shop === 'magaza' && currentP(); if (P) renderChart(P); }, 150); });
+
+  // ---------- Görünüm (Cam / Klasik) ve tema: yalnızca görüntü, veriye dokunmaz ----------
+  function applyLook() {
+    const h = document.documentElement, look = h.getAttribute('data-look'), th = h.getAttribute('data-theme');
+    document.querySelectorAll('#look-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.look === look)));
+    document.querySelectorAll('#theme-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === th)));
+  }
+  const lookPick = (attr, key) => (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    document.documentElement.setAttribute(attr, b.dataset[key]);
+    try { localStorage.setItem(`nm.${key}`, b.dataset[key]); } catch { /* özel modda saklanamazsa yalnızca bu oturum */ }
+    applyLook();
+  };
+  $('look-seg').addEventListener('click', lookPick('data-look', 'look'));
+  $('theme-seg').addEventListener('click', lookPick('data-theme', 'theme'));
+  applyLook();
 
   // ---------- Başlangıç ----------
   cfg = loadCfg();
