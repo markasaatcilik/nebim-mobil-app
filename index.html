@@ -343,33 +343,30 @@
      ===================================================================== */
   html[data-look="cam"] {
     color-scheme: light;
+    /* Gündüz: Apple uygulamaları gibi sakin, neredeyse düz açık gri; köşelerde çok hafif soğuk ışık */
     --bg:
-      radial-gradient(42% 52% at 6% 8%, rgba(196,182,244,.95), transparent 70%),
-      radial-gradient(36% 46% at 62% 38%, rgba(255,214,196,.85), transparent 70%),
-      radial-gradient(40% 55% at 100% 4%, rgba(246,226,222,.95), transparent 70%),
-      radial-gradient(46% 56% at 100% 100%, rgba(150,192,240,.85), transparent 70%),
-      radial-gradient(48% 56% at -2% 100%, rgba(172,152,214,.9), transparent 72%),
-      linear-gradient(160deg, #d6cff1 0%, #e9dfee 42%, #f2dcd8 64%, #c9d9f1 100%);
-    --wave-op: 1;
-    --page: #e4dcf0; --surface: rgba(255,255,255,.7); --surface2: rgba(38,34,72,.055);
+      radial-gradient(55% 45% at 0% 0%, rgba(214,210,240,.55), transparent 70%),
+      radial-gradient(50% 45% at 100% 100%, rgba(208,222,242,.55), transparent 70%),
+      linear-gradient(180deg, #f6f6f9 0%, #eff0f4 55%, #eceef3 100%);
+    --wave-op: .45;
+    --page: #f2f2f6; --surface: rgba(255,255,255,.7); --surface2: rgba(38,34,72,.055);
     --ink: #16151c; --ink2: #5b5869; --ink3: #8e8b9d;
     --grid: rgba(38,34,72,.09); --axis: rgba(38,34,72,.16); --line: rgba(38,34,72,.09);
     --accent: #1b1a22; --accent-ink: #1b1a22; --accent-soft: rgba(27,26,34,.07); --accent2: var(--p-a);
     --general: #bdb8cf; --up: #1e9460; --down: #d2405a; --ok: #1e9460; --c3: var(--p-b); --c4: var(--p-h);
     --lila: #6a5ccf;
-    --glass: rgba(255,255,255,.56); --glass-b: rgba(255,255,255,.9); --solid: #ffffff; --fill: rgba(38,34,72,.055); --sep: rgba(38,34,72,.09);
-    --sh: inset 0 1px 0 rgba(255,255,255,.95), 0 1px 2px rgba(40,30,90,.04), 0 10px 30px rgba(70,60,140,.08);
+    --glass: rgba(255,255,255,.74); --glass-b: rgba(255,255,255,.95); --solid: #ffffff; --fill: rgba(38,34,72,.05); --sep: rgba(38,34,72,.08);
+    --sh: inset 0 1px 0 rgba(255,255,255,.95), 0 1px 2px rgba(20,20,40,.04), 0 8px 24px rgba(30,30,60,.06);
     --btn: #1b1a22; --btn-h: #2d2b37; --btn-ink: #ffffff;
-    --glow-l: rgba(210,196,255,.55); --glow-p: rgba(255,196,214,.55); --glow-b: rgba(176,206,246,.6);
+    --glow-l: rgba(210,200,255,.22); --glow-p: rgba(255,205,220,.20); --glow-b: rgba(190,214,246,.24);
     --hero-bg:
-      radial-gradient(75% 95% at 100% 0%, rgba(255,190,150,.78), transparent 70%),
-      radial-gradient(60% 70% at 100% 100%, rgba(255,196,214,.62), transparent 72%),
-      radial-gradient(65% 85% at 0% 100%, rgba(210,196,255,.62), transparent 72%),
-      rgba(255,255,255,.58);
-    --hero-ink: #16151c; --chip-bg: rgba(255,255,255,.55); --chip-b: rgba(255,255,255,.85);
-    --drawer: rgba(255,255,255,.62); --seg-on: #ffffff; --seg-sh: 0 1px 2px rgba(40,30,90,.08), 0 4px 12px rgba(70,60,140,.10);
-    --shell: rgba(255,255,255,.28); --shell-b: rgba(255,255,255,.7); --shell-sh: 0 30px 80px rgba(70,60,140,.18);
-    --field: rgba(255,255,255,.72); --ring: rgba(27,26,34,.14);
+      radial-gradient(75% 95% at 100% 0%, rgba(255,196,160,.45), transparent 70%),
+      radial-gradient(65% 85% at 0% 100%, rgba(214,204,255,.40), transparent 72%),
+      rgba(255,255,255,.80);
+    --hero-ink: #16151c; --chip-bg: rgba(242,242,247,.85); --chip-b: rgba(38,34,72,.05);
+    --drawer: rgba(255,255,255,.82); --seg-on: #ffffff; --seg-sh: 0 1px 2px rgba(20,20,40,.08), 0 4px 12px rgba(30,30,60,.08);
+    --shell: rgba(255,255,255,.45); --shell-b: rgba(255,255,255,.9); --shell-sh: 0 24px 70px rgba(30,30,60,.10);
+    --field: rgba(242,242,247,.9); --ring: rgba(27,26,34,.14);
     --up-soft: rgba(30,148,96,.13); --down-soft: rgba(210,64,90,.12); --lila-soft: rgba(106,92,207,.12);
     --bar: #bdb8cf; --bar-now: #1b1a22;
     /* Veri renkleri: ödeme türleri, cinsiyet, pazaryeri (her biri ayırt edilir, sarı/altın yok) */
@@ -943,7 +940,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 17;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 18;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
