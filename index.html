@@ -828,7 +828,7 @@
       <div class="card" id="mpcard" hidden>
         <div class="card-h"><h2>Pazar yeri tahsilatı</h2><span class="meta" id="mp-meta"></span></div>
         <div id="mp"></div>
-        <div class="paynote">Pazar yeri ödemesiyle girilen fişler. Online satışın parası olduğu için mağaza cirosuna, adedine, fiş sayısına ve Tümü toplamına dahil değil; online satışlar Ticimax'tan sayılır.</div>
+        <div class="paynote">1 Ocak 2027'den itibaren pazar yeri ödemesiyle (pazar yeri EFT hesabı / kart tipi) girilen fişler. Online satışın parası olduğu için mağaza cirosuna ve Tümü toplamına dahil değil; adet, fiş sayısı ve markalarda yer almaya devam eder. Online ciro Ticimax'tan sayılır.</div>
       </div>
 
       <div class="card">
@@ -946,7 +946,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 19;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 20;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -1622,7 +1622,7 @@
       for (const f of files) for (const [d, amt] of f.col || []) if (d >= a && d <= b) { collections.gross += amt; collections.count++; }
       collections.gross = r2(collections.gross);
     }
-    // Pazar yeri tahsilatı (ay dosyasında mp; bu fişler/paylar receipts içinde yok, ciroya girmez)
+    // Pazar yeri tahsilatı (ay dosyasında mp, 2027'den itibaren): tutarı fiş satırlarından düşülmüş; fiş ve adet sayılmaya devam eder
     const mpm = new Map();
     for (const f of files) for (const [d, , no, code, amt] of f.mp || []) {
       if (d < a || d > b) continue;
