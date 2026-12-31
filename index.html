@@ -251,20 +251,29 @@
 
   /* Son satışlar */
   .recent { display: grid; grid-template-columns: minmax(0, 1fr); }
-  /* Alttan açılan sayfa (alacak ayrıntısı) */
-  .sheet-bg { position: fixed; inset: 0; background: rgba(10, 8, 30, .38); z-index: 60; opacity: 0; transition: opacity .22s ease; }
+  /* Alttan açılan sayfa (alacak ayrıntısı): arka plan kilitli, içi kendi kayar, yarım → tam ekran, çekerek kapanır */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(10, 8, 30, .40); z-index: 60; opacity: 0; transition: opacity .26s ease; touch-action: none; }
   .sheet-bg.on { opacity: 1; }
-  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; max-height: 86vh; overflow-y: auto; overscroll-behavior: contain;
-    background: var(--solid, var(--surface)); border-radius: 22px 22px 0 0; padding: 8px 18px calc(22px + env(safe-area-inset-bottom));
-    box-shadow: 0 -10px 40px rgba(20, 10, 60, .18); transform: translateY(100%); transition: transform .26s cubic-bezier(.2, .8, .2, 1); }
-  .sheet.on { transform: none; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; height: 92vh; height: 92dvh; display: flex; flex-direction: column;
+    background: var(--solid, var(--surface)); border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px rgba(20, 10, 60, .20);
+    transform: translate3d(0, 100%, 0); will-change: transform; contain: layout paint; }
+  .sheet.anim { transition: transform .32s cubic-bezier(.22, .9, .25, 1); }
   @media (min-width: 640px) { .sheet { left: 50%; right: auto; width: 600px; margin-left: -300px; } }
-  .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 4px auto 12px; }
-  .sheet .sh-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .sheet .sh-top { flex: none; padding: 8px 18px 12px; touch-action: none; cursor: grab; border-bottom: 1px solid transparent; transition: border-color .2s; }
+  .sheet.scrolled .sh-top { border-bottom-color: var(--line); }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 2px auto 12px; }
+  .sheet .sh-x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; display: grid; place-items: center;
+    background: var(--line); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .sheet .sh-x:active { transform: scale(.92); }
+  .sheet .sh-x svg { width: 16px; height: 16px; }
+  .sheet .sh-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-right: 40px; }
   .sheet .sh-h h3 { margin: 0; font-size: 18px; font-weight: 750; letter-spacing: -0.02em; }
   .sheet .sh-h b { font-size: 22px; font-weight: 750; white-space: nowrap; }
-  .sheet .sh-sub { color: var(--ink3); font-size: 13px; margin: 2px 0 14px; }
+  .sheet .sh-sub { color: var(--ink3); font-size: 13px; margin-top: 2px; }
+  .sheet .sh-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 0 18px calc(22px + env(safe-area-inset-bottom)); }
   .sheet .oi { border-top: 1px solid var(--line); padding: 12px 0; }
+  .sheet .oi:first-child { border-top: 0; }
   .sheet .oi-h { display: flex; justify-content: space-between; gap: 10px; font-weight: 650; font-size: 14.5px; }
   .sheet .oi-h span:last-child { white-space: nowrap; }
   .sheet .oi-m { color: var(--ink3); font-size: 12.5px; margin-top: 2px; }
@@ -273,7 +282,7 @@
   .sheet .oi-due { font-size: 12.5px; margin-top: 6px; color: var(--ink2); }
   .sheet .oi-due .late { color: var(--neg, #d23); font-weight: 650; }
   .sheet .sh-note { color: var(--ink3); font-size: 12px; margin-top: 10px; line-height: 1.45; }
-  .sheet .sh-close { display: block; width: 100%; margin-top: 14px; }
+  body.sheet-lock { position: fixed; left: 0; right: 0; overflow: hidden; }
   #recv .r { cursor: pointer; }
   #recv .r .val::after { content: ' ›'; color: var(--ink3); font-weight: 500; }
   /* Akordeon kartlar: başlığa dokununca açılır/kapanır; kapalıyken başlıkta kısa özet */
@@ -997,7 +1006,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 26;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 27;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -1893,16 +1902,22 @@
     $('recv-note').textContent = 'Veresiye (açık hesap) satılıp borcu hâlâ açık olan müşteriler; Nebim cari bakiyesinden (borç − tahsilat). Seçilen tarihten bağımsız, bugünkü durum. Tahsilat girilince borç kapanır ve müşteri listeden düşer.' + cr;
   }
   // Müşteriye dokununca: borcun kaldığı fişler ve ürünler (alttan açılan sayfa). Ödemeler en eski borçtan düşülmüş (FIFO).
+  // Arka plan kilitlenir; sayfanın içi kendi kayar; uzun içerik yarım açılır, yukarı çekince tam ekran olur;
+  // tutamaçtan ya da içerik en üstteyken aşağı çekince parmağı takip eder, eşiği geçerse kapanır, geçmezse yerine oturur.
+  const SHEET = { el: null };
   function openDebtSheet(x) {
     closeDebtSheet(true);
     const bg = el('div', { class: 'sheet-bg' });
     const sh = el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${x.name} borç ayrıntısı` });
-    sh.append(el('div', { class: 'grab', 'aria-hidden': 'true' }),
+    const xb = el('button', { class: 'sh-x', 'aria-label': 'Kapat', type: 'button' });
+    xb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    const top = el('div', { class: 'sh-top' }, el('div', { class: 'grab', 'aria-hidden': 'true' }), xb,
       el('div', { class: 'sh-h' }, el('h3', { text: x.name }), el('b', { text: tl(x.amount) })),
       el('div', { class: 'sh-sub', text: x.last ? `Kalan borç · son işlem ${dYear(x.last)}` : 'Kalan borç' }));
+    const body = el('div', { class: 'sh-body' });
     const open = x.open || [];
     const today = data.today || '';
-    if (!open.length) sh.append(el('div', { class: 'empty', text: 'Fiş ayrıntısı yok (eski veri). Birkaç dakika içinde gelir.' }));
+    if (!open.length) body.append(el('div', { class: 'empty', text: 'Fiş ayrıntısı yok (eski veri). Birkaç dakika içinde gelir.' }));
     for (const e of open) {
       const box = el('div', { class: 'oi' },
         el('div', { class: 'oi-h' }, el('span', { text: e.other ? 'Fişsiz borç kaydı' : `${dYear(e.d)} · ${e.no}` }), el('span', { text: `kalan ${tl(e.rest)}` })),
@@ -1919,35 +1934,100 @@
         });
         box.append(d);
       }
-      sh.append(box);
+      body.append(box);
     }
     const sum = r2(open.reduce((s, e) => s + e.rest, 0));
-    sh.append(el('div', { class: 'sh-note', text: 'Ödemeler en eski borçtan başlayarak düşülmüştür; kalan, en yeni fişlerde görünür.'
+    body.append(el('div', { class: 'sh-note', text: 'Ödemeler en eski borçtan başlayarak düşülmüştür; kalan, en yeni fişlerde görünür.'
       + (open.length && Math.abs(sum - x.amount) > 0.5 ? ` Not: fişlerin kalanı (${tl(sum)}) cari bakiyeden (${tl(x.amount)}) farklı.` : '') }));
-    const close = el('button', { class: 'btn sh-close', text: 'Kapat' });
-    close.onclick = () => closeDebtSheet();
-    bg.onclick = () => closeDebtSheet();
-    sh.append(close);
+    sh.append(top, body);
+
+    // Arka planı kilitle (iOS: body sabitlenir, kaydırma konumu saklanır)
+    const scrollY = window.scrollY;
+    document.body.style.top = `-${scrollY}px`;
+    document.body.classList.add('sheet-lock');
     document.body.append(bg, sh);
-    openDebtSheet.last = document.activeElement;
-    requestAnimationFrame(() => { bg.classList.add('on'); sh.classList.add('on'); close.focus({ preventScroll: true }); });
-    // aşağı kaydırarak kapat
-    let y0 = null;
-    sh.addEventListener('touchstart', (ev) => { y0 = sh.scrollTop <= 0 ? ev.touches[0].clientY : null; }, { passive: true });
-    sh.addEventListener('touchend', (ev) => { if (y0 != null && ev.changedTouches[0].clientY - y0 > 80) closeDebtSheet(); y0 = null; }, { passive: true });
-    closeDebtSheet.esc = (ev) => { if (ev.key === 'Escape') closeDebtSheet(); };
-    document.addEventListener('keydown', closeDebtSheet.esc);
+
+    // Konumlar: 0 = tam ekran; half = yarım; içerik kısaysa yalnızca içeriği kadar
+    const H = sh.offsetHeight, contentH = top.offsetHeight + body.scrollHeight;
+    const vh = window.innerHeight;
+    const fit = Math.max(0, H - contentH);
+    const half = contentH > vh * 0.66 ? Math.round(H - vh * 0.62) : fit;
+    const snaps = half > 0 && half !== fit ? [0, half] : [fit];
+    const maxSnap = Math.max(...snaps), minSnap = Math.min(...snaps);
+    let pos = H, raf = 0, want = H;
+    const paint = () => { raf = 0; sh.style.transform = `translate3d(0, ${want}px, 0)`; };
+    const setY = (y, anim) => {
+      sh.classList.toggle('anim', !!anim); want = y;
+      if (anim) { cancelAnimationFrame(raf); raf = 0; paint(); } else if (!raf) raf = requestAnimationFrame(paint);
+    };
+    const settle = (y) => { pos = y; setY(y, true); body.style.overflowY = y <= minSnap ? 'auto' : 'hidden'; };
+    body.addEventListener('scroll', () => sh.classList.toggle('scrolled', body.scrollTop > 2), { passive: true });
+
+    // Sürükleme
+    let drag = null;
+    const onStart = (ev) => {
+      if (ev.touches.length !== 1 || ev.target.closest('.sh-x')) return;
+      drag = { y0: ev.touches[0].clientY, t0: ev.timeStamp, start: pos, inTop: top.contains(ev.target), on: false, last: ev.touches[0].clientY, lt: ev.timeStamp, v: 0 };
+    };
+    const onMove = (ev) => {
+      if (!drag) return;
+      const cy = ev.touches[0].clientY, dy = cy - drag.y0;
+      if (!drag.on) {
+        if (Math.abs(dy) < 4) return;
+        const expandable = pos > minSnap;   // yarım açık: her yöne sayfayı taşı
+        drag.on = drag.inTop || expandable || (dy > 0 && body.scrollTop <= 0);
+        if (!drag.on) { drag = null; return; }   // içerik kayıyor: kapanma yok
+        drag.y0 = cy; drag.start = pos;
+      }
+      ev.preventDefault();
+      const dt = Math.max(1, ev.timeStamp - drag.lt);
+      drag.v = 0.8 * ((cy - drag.last) / dt) + 0.2 * drag.v; drag.last = cy; drag.lt = ev.timeStamp;
+      let y = drag.start + (cy - drag.y0);
+      if (y < 0) y = -Math.pow(-y, 0.7);   // tam ekranın üstünde yaylanma
+      setY(y, false);
+    };
+    const onEnd = () => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      if (!d.on) return;
+      const y = want, v = d.v;   // px/ms, + aşağı
+      if (y > maxSnap + 110 || (v > 0.65 && y > maxSnap - 40) || (v > 1.1)) { closeDebtSheet(); return; }
+      let target;
+      if (v < -0.45) target = minSnap;
+      else if (v > 0.45) target = snaps.find((s) => s > d.start) ?? maxSnap;
+      else target = snaps.reduce((a, s) => (Math.abs(s - y) < Math.abs(a - y) ? s : a), snaps[0]);
+      settle(target);
+    };
+    sh.addEventListener('touchstart', onStart, { passive: true });
+    sh.addEventListener('touchmove', onMove, { passive: false });
+    sh.addEventListener('touchend', onEnd, { passive: true });
+    sh.addEventListener('touchcancel', onEnd, { passive: true });
+    const block = (ev) => { if (!sh.contains(ev.target)) ev.preventDefault(); };   // arka plana dokunarak kaydırma sızmasın
+    document.addEventListener('touchmove', block, { passive: false });
+
+    xb.onclick = () => closeDebtSheet();
+    bg.onclick = () => closeDebtSheet();
+    const esc = (ev) => { if (ev.key === 'Escape') closeDebtSheet(); };
+    document.addEventListener('keydown', esc);
+    SHEET.el = sh; SHEET.bg = bg; SHEET.H = H; SHEET.scrollY = scrollY; SHEET.focus = document.activeElement;
+    SHEET.off = () => { document.removeEventListener('touchmove', block); document.removeEventListener('keydown', esc); };
+    sh.style.transform = `translate3d(0, ${H}px, 0)`;
+    void sh.offsetHeight;
+    requestAnimationFrame(() => { bg.classList.add('on'); settle(maxSnap); xb.focus({ preventScroll: true }); });
   }
   function closeDebtSheet(now) {
-    const sh = document.querySelector('.sheet'), bg = document.querySelector('.sheet-bg');
-    if (!sh) return;
-    document.removeEventListener('keydown', closeDebtSheet.esc);
-    if (now) { sh.remove(); bg && bg.remove(); return; }
-    sh.classList.remove('on'); bg && bg.classList.remove('on');
-    setTimeout(() => { sh.remove(); bg && bg.remove(); }, 260);
-    if (openDebtSheet.last && openDebtSheet.last.focus) openDebtSheet.last.focus({ preventScroll: true });
-  }
-  $('recv-more').onclick = () => { recvAll = !recvAll; renderReceivables(); if (!recvAll) backTo('recv-more'); };
+    const S = SHEET; if (!S.el) return;
+    const sh = S.el, bg = S.bg; S.el = null;
+    S.off();
+    const unlock = () => {
+      document.body.classList.remove('sheet-lock'); document.body.style.top = '';
+      window.scrollTo(0, S.scrollY);
+      if (S.focus && S.focus.focus) S.focus.focus({ preventScroll: true });
+    };
+    if (now) { sh.remove(); bg.remove(); unlock(); return; }
+    sh.classList.add('anim'); sh.style.transform = `translate3d(0, ${S.H + 20}px, 0)`; bg.classList.remove('on');
+    setTimeout(() => { sh.remove(); bg.remove(); unlock(); }, 320);
+  }  $('recv-more').onclick = () => { recvAll = !recvAll; renderReceivables(); if (!recvAll) backTo('recv-more'); };
   // ---------- Akordeon kartlar (yalnızca görünüm) ----------
   // data-acc="anahtar" olan kartlar başlığa dokununca açılır/kapanır; varsayılan kapalı (data-acc-open: varsayılan açık).
   // Durum bu telefonda localStorage'da (nm.acc) saklanır. Kapalıyken başlıkta kısa özet görünür.
