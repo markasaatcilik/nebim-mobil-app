@@ -946,7 +946,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 21;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 22;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -1577,6 +1577,11 @@
 
   function aggregate(files, a, b) {
     const lines = [], receipts = [];
+    // Fişin pazar yeri payı (ay dosyasında mp): etikette gösterilir, fişin gerçek tutarı = ciroda kalan + pazar yeri payı
+    const mpByRc = new Map();
+    for (const f of files) for (const [d, , no, code, amt] of f.mp || []) {
+      const k = `${d}|${no}`; (mpByRc.get(k) || mpByRc.set(k, []).get(k)).push([code, amt]);
+    }
     for (const f of files) {
       for (const [no, d, t, p, r, ls, pay] of f.receipts) {
         if (d < a || d > b) continue;
@@ -1586,7 +1591,8 @@
           const x = { d, t, p, r, it: it[0], ic: it[1], name: it[2], brand: it[3], cat: it[4], gender: it[5], qty: q, gross: g, net: n };
           lines.push(x); rl.push(x);
         }
-        receipts.push({ no, d, t, p, r, pay: pay || null, lines: rl, gross: r2(rl.reduce((s, x) => s + x.gross, 0)) });
+        const mp = mpByRc.get(`${d}|${no}`) || null;
+        receipts.push({ no, d, t, p, r, pay: pay || null, lines: rl, gross: r2(rl.reduce((s, x) => s + x.gross, 0)), mp });
       }
     }
     const T = { gross: 0, net: 0, qty: 0, returnsAmount: 0, returnsQty: 0, receipts: 0, returnReceipts: 0 };
@@ -1815,18 +1821,26 @@
       const first = rc.lines[0] || {};
       const what = (first.name || 'Satış') + (rc.lines.length > 1 ? ` +${rc.lines.length - 1}` : '');
       const letter = (first.name || 'S').trim().charAt(0).toLocaleUpperCase('tr-TR');
-      const when = `${P.from === P.to ? '' : dShort(rc.d) + ' '}${rc.t} · ${payLabel(rc.pay) || PROCESS[rc.p] || rc.p}${rc.no ? ' · ' + rc.no : ''}`;
+      // Pazar yeri payı (2027'den itibaren ciroya girmez): etikette adı ve tutarıyla, değer sütununda fişin gerçek tutarı
+      const mpTxt = (rc.mp || []).map(([c, a]) => `${MP_NAME[c] || c} (pazar yeri) · ${tl(a)}`).join(' + ');
+      const payTxt = rc.mp ? [payLabel(rc.pay), mpTxt].filter(Boolean).join(' + ') : (payLabel(rc.pay) || PROCESS[rc.p] || rc.p);
+      const shown = r2(rc.gross + (rc.mp || []).reduce((s, [, a]) => s + a, 0));
+      const when = `${P.from === P.to ? '' : dShort(rc.d) + ' '}${rc.t} · ${payTxt}${rc.no ? ' · ' + rc.no : ''}`;
       const row = el('div', { class: 'r', role: 'button', tabindex: '0', 'aria-expanded': 'false' },
         el('div', { class: 'av' + (first.it === 1 ? '' : ' g'), text: letter }),
         el('div', { style: 'min-width:0' },
           el('div', { class: 'what' }, document.createTextNode(what), rc.r ? el('span', { class: 'tag', text: 'iade' }) : null),
           el('div', { class: 'when', text: when })),
-        el('div', { class: 'val' + (rc.gross < 0 ? ' neg' : ''), text: tl(rc.gross) }));
+        el('div', { class: 'val' + (shown < 0 ? ' neg' : ''), text: tl(shown) }));
       const detail = el('div', { class: 'rc-lines', hidden: '' });
+      // Satır tutarları fişin gerçek tutarına oranlanır (ciroda kalan payı düşülmüş değil)
+      const k = rc.mp && rc.gross ? shown / rc.gross : 0, n = rc.lines.reduce((s, x) => s + Math.abs(x.qty), 0) || 1;
       for (const x of rc.lines) {
+        const lg = rc.mp ? (k ? x.gross * k : shown * Math.abs(x.qty) / n) : x.gross;
         detail.append(el('div', {}, el('span', { text: `${x.name}${x.brand && x.it === 1 ? ' · ' + x.brand : ''}` }),
-          el('span', { text: `${qty(x.qty)} × · ${tl(x.gross)}` })));
+          el('span', { text: `${qty(x.qty)} × · ${tl(lg)}` })));
       }
+      if (rc.mp) detail.append(el('div', {}, el('span', { text: `${mpTxt} — mağaza cirosuna dahil değil` }), el('span', { text: '' })));
       row.onclick = () => { const open = detail.hidden; detail.hidden = !open; row.classList.toggle('open', open); row.setAttribute('aria-expanded', String(open)); };
       box.append(row, detail);
     }
