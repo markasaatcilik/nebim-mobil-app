@@ -284,7 +284,8 @@
   .sheet .sh-note { color: var(--ink3); font-size: 12px; margin-top: 10px; line-height: 1.45; }
   .sheet .sh-tel { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .sheet .sh-tel a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; text-decoration: none;
-    background: var(--accent); color: #fff; font-weight: 650; font-size: 14.5px; -webkit-tap-highlight-color: transparent; }
+    background: #5b3fd6; color: #fff; font-weight: 650; font-size: 14.5px; -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 1px 2px rgba(20, 10, 60, .25); }   /* sabit mor: beyaz yazıyla ~6.7:1 (WCAG AA), açık ve koyu temada aynı */
   .sheet .sh-tel a:active { transform: scale(.96); }
   .sheet .sh-tel svg { width: 16px; height: 16px; }
   .sheet .sh-tel .none { color: var(--ink3); font-size: 13px; }
@@ -1012,7 +1013,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 28;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 29;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
