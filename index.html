@@ -759,6 +759,7 @@
   .gf-chip.on { background: #1c1c1e; color: #fff; }
   @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .gf-chip.on { background: #f2f2f7; color: #111; } }
   html[data-theme="dark"] .gf-chip.on { background: #f2f2f7; color: #111; }
+  .gf-pad { padding: 0 6px; }
   .gf-sub { display: block; font-weight: 400; font-size: 12.5px; color: var(--ink3); margin-top: 2px; }
   /* Görünüm seçimi (menüde) */
   .look-row { display: grid; gap: 8px; padding: 10px 12px 12px; }
@@ -866,13 +867,17 @@
   </header>
   <div class="ua-body">
     <div class="ua-card">
-      <div class="ua-head"><span class="ua-dot" id="gf-dot" aria-hidden="true"></span><div class="txt" id="gf-msg" role="status">—</div></div>
-      <div class="gf-filt" id="gf-filt" role="tablist" aria-label="Eşleşme durumu"></div>
-      <div class="ua-note">Hepsiburada e-faturam'daki gelen faturalar Nebim'le karşılaştırılır. Nebim'e henüz hiçbir şey yazılmaz.</div>
+      <div class="ua-head"><span class="ua-dot" id="gf-dot" aria-hidden="true"></span><div class="txt" id="gf-msg" role="status" aria-live="polite">—</div></div>
+      <button class="btn-p" id="gf-run">Şimdi çek</button>
+      <div class="ua-note">Hepsiburada e-faturam'daki gelen faturalar her gün 10:00'da çekilip Nebim'le karşılaştırılır. Nebim'e hiçbir şey yazılmaz.</div>
     </div>
+    <div class="ua-h" id="gf-ted-h">Tedarikçi takibi</div>
+    <div class="ua-note gf-pad" id="gf-ted-note"></div>
+    <div class="ua-card ua-brands" id="gf-teds"></div>
+    <div class="ua-h">Son 30 gün</div>
+    <div class="gf-filt gf-pad" id="gf-filt" role="tablist" aria-label="Eşleşme durumu"></div>
     <div class="ua-card ua-brands" id="gf-list"></div>
-  </div>
-</section>
+  </div></section>
 
 <!-- ===== Ürün aktarımı sayfası (menüden açılır) ===== -->
 <section class="uapage" id="ua-page" role="dialog" aria-modal="true" aria-labelledby="ua-title" hidden>
@@ -1147,7 +1152,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 32;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 33;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -2558,29 +2563,85 @@
     setTimeout(() => { pg.hidden = true; }, 220);
     if (uaPrevFocus && uaPrevFocus.focus) uaPrevFocus.focus({ preventScroll: true });
   }
-  // ---- Gelen faturalar ----
+  // ---- Gelen faturalar (salt okunur; Nebim'e yazmaz) ----
   const GF_DURUM = { tam: ['Tam eşleşiyor', 'ok'], 'urun-eksik': ['Ürün eksik', 'te'], 'cari-yok': ['Cari yok', 'te'], gider: ['Mal faturası değil', ''], girilmis: ['Zaten girilmiş', 'ok'], hata: ['Okunamadı', 'er'] };
   const GF_SIRA = ['tam', 'urun-eksik', 'cari-yok', 'girilmis', 'gider', 'hata'];
-  let gfSel = 'mal';   // 'mal' = gider dışındakiler (varsayılan), 'hepsi' ya da tek bir durum kodu
+  const LS_GF = 'nm.gf', GF_TITLE = 'Fatura çekme isteği';
+  let gfSel = 'mal', gfSending = false, gfTimer = null, gfLastErr = '';
+  const gfPending = () => { try { return JSON.parse(localStorage.getItem(LS_GF)); } catch { return null; } };
+  const gfSave = (p) => (p ? localStorage.setItem(LS_GF, JSON.stringify(p)) : localStorage.removeItem(LS_GF));
+  const gfTl = (n) => tl(n);
+  const gfTarih = (d) => (d ? d.split('-').reverse().join('.') : '');
   function gfRender() {
-    const g = (data && data.gelenFatura) || null;
-    const fs = (g && g.faturalar) || [], say = (g && g.sayac) || {};
+    const g = (data && data.gelenFatura) || null, p = gfPending();
+    if (p && g && g.kaynak === 'telefon' && Date.parse((g.hata && g.hata.zaman) || g.zaman) >= p.at - 60000) { gfSave(null); clearTimeout(gfTimer); gfTimer = null; }
+    const pend = gfPending();
+    const fs = (g && g.faturalar) || [], say = (g && g.sayac) || {}, teds = (g && g.tedarikciler) || [];
     const mal = fs.filter((x) => x.kod !== 'gider').length;
-    $('m-gf-st').textContent = g ? `${hhmm(g.zaman)} · ${mal} mal faturası${say.tam ? `, ${say.tam} tam eşleşen` : ''}` : 'Hepsiburada e-faturam · her gün 10:00';
+    $('m-gf-st').textContent = pend || gfSending ? 'İstek gönderildi, bekleniyor…' : g ? `${hhmm(g.zaman)} · ${mal} mal faturası (30 gün)` : 'Hepsiburada e-faturam · her gün 10:00';
+    if (pend && !gfTimer) gfTimer = setTimeout(async () => { gfTimer = null; try { await refresh(); } catch { /* yok */ } gfRender(); }, 30000);
     if ($('gf-page').hidden) return;
-    $('gf-dot').className = 'ua-dot' + (!g ? '' : g.hata ? ' err' : ' ok');
-    $('gf-msg').innerHTML = !g ? 'Henüz kontrol yapılmadı. Her gün 10:00\'da kendiliğinden çalışır.'
-      : `Son kontrol: <b>${hhmm(g.zaman)}</b> · ${fs.length} fatura` + (g.hata ? `<br>⚠ Son deneme başarısız (${hhmm(g.hata.zaman)}): ${esc(g.hata.mesaj)}` : '');
+    let cls = '', html = '';
+    if (gfSending) { cls = 'run'; html = 'İstek gönderiliyor…'; }
+    else if (pend) {
+      const dk = Math.floor((Date.now() - pend.at) / 60000);
+      if (dk >= UA_WARN_MIN) { cls = 'err'; html = `⚠ <b>İstek ${dk} dakikadır sonuçlanmadı</b> (#${pend.no}). Mağaza bilgisayarı kapalı ya da internetsiz olabilir.`; }
+      else { cls = 'run'; html = `İstek gönderildi (#${pend.no}). <b>Bilgisayar birkaç dakika içinde çekecek…</b>`; }
+    } else if (gfLastErr) { cls = 'err'; html = gfLastErr; }
+    else if (!g) html = 'Henüz kontrol yapılmadı. Her gün 10:00\'da kendiliğinden çalışır.';
+    else {
+      cls = g.hata ? 'err' : 'ok';
+      html = `Son kontrol: <b>${hhmm(g.zaman)}</b> (${g.kaynak === 'telefon' ? 'telefondan' : 'günlük 10:00'}) · son 30 günde ${fs.length} fatura`
+        + (g.hata ? `<br>⚠ Son deneme başarısız (${hhmm(g.hata.zaman)}): ${esc(g.hata.mesaj)}` : '');
+    }
+    $('gf-dot').className = 'ua-dot' + (cls ? ' ' + cls : '');
+    $('gf-msg').innerHTML = html;
+    const btn = $('gf-run');
+    btn.disabled = !cfg || gfSending || (!!pend && (Date.now() - pend.at) / 60000 < UA_WARN_MIN);
+    btn.textContent = pend && (Date.now() - pend.at) / 60000 >= UA_WARN_MIN ? 'Yeniden gönder' : btn.disabled && (pend || gfSending) ? 'Bekleniyor…' : 'Şimdi çek';
+    // Tedarikçi takibi (yalnızca mal faturaları)
+    const yil = (g && g.zaman ? new Date(g.zaman) : new Date()).getFullYear();
+    $('gf-ted-h').textContent = `Tedarikçi takibi · ${yil}`;
+    const fo = g && g.farkOzet;
+    $('gf-ted-note').textContent = !g ? '' : `Yalnızca mal faturaları (${gfTarih(g.gecmisBas || '')}'den beri), KDV dahil.` + (fo && (fo.farkli || fo.cariYok) ? ` Nebim'deki tedarikçi bilgilerinde ${fo.farkli} farklı cari, ${fo.cariYok} carisi olmayan tedarikçi var.` : '');
+    $('gf-teds').innerHTML = !teds.length ? '<div class="ua-empty">Mal tedarikçisi faturası yok.</div>' : teds.map((t) => {
+      const rows = [['Bu ay', t.ay], [String(yil), t.yil], [String(yil - 1), t.gecenYil]].filter(([, v]) => v && v.adet)
+        .map(([l, v]) => `<li><b>${l}</b><small>${v.adet} fatura · KDV dahil ${gfTl(v.toplam)} · KDV hariç ${gfTl(v.matrah)}</small></li>`).join('');
+      const fl = (t.faturalar || []).map((x) => `<li class="sk"><b>${gfTarih(x.tarih)} · ${x.para && x.para !== 'TRY' ? nf0.format(x.toplam) + ' ' + esc(x.para) : gfTl(x.toplam)}</b><small>${esc(x.no)} · ${(GF_DURUM[x.kod] || [x.kod])[0]}</small></li>`).join('');
+      return `<details class="ua-b"><summary><span class="bn">${esc(t.ad)}<small class="gf-sub">${t.nebimCari ? 'Nebim ' + esc(t.nebimCari) : 'Nebim\'de carisi yok'} · son fatura ${gfTarih(t.son)}</small></span><span class="bc"><i class="${t.ay.adet ? 'ok' : ''}">${t.ay.adet ? 'Bu ay ' + gfTl(t.ay.toplam) : gfTl(t.yil.toplam || t.gecenYil.toplam)}</i></span></summary><ul>${rows}${fl}</ul></details>`;
+    }).join('');
+    // Son 30 gün
     const chips = [['mal', `Mal faturaları ${mal}`], ...GF_SIRA.filter((k) => say[k]).map((k) => [k, `${GF_DURUM[k][0]} ${say[k]}`]), ['hepsi', `Hepsi ${fs.length}`]];
     $('gf-filt').innerHTML = chips.map(([k, l]) => `<button type="button" role="tab" class="gf-chip${k === gfSel ? ' on' : ''}" aria-selected="${k === gfSel}" data-k="${k}">${esc(l)}</button>`).join('');
     const list = fs.filter((x) => gfSel === 'hepsi' || (gfSel === 'mal' ? x.kod !== 'gider' : x.kod === gfSel));
     $('gf-list').innerHTML = !list.length ? '<div class="ua-empty">Bu grupta fatura yok.</div>' : list.map((x) => {
       const [dl, dc] = GF_DURUM[x.kod] || [x.kod, ''];
-      const t = x.toplam != null ? (x.para && x.para !== 'TRY' ? `${nf0.format(x.toplam)} ${esc(x.para)}` : tl(x.toplam)) : '';
-      const eks = (x.eksik || []).map((s) => `<li class="sk"><b>${esc(s.ad || s.kod || '—')}</b><small>${s.kod && s.kod !== s.ad ? esc(s.kod) + ' · ' : ''}${s.miktar != null ? s.miktar + ' adet · ' : ''}${s.tutar != null ? tl(s.tutar) : ''}</small></li>`).join('');
+      const tt = x.toplam != null ? (x.para && x.para !== 'TRY' ? `${nf0.format(x.toplam)} ${esc(x.para)}` : gfTl(x.toplam)) : '';
+      const eks = (x.eksik || []).map((s) => `<li class="sk"><b>${esc(s.ad || s.kod || '—')}</b><small>${s.kod && s.kod !== s.ad ? esc(s.kod) + ' · ' : ''}${s.miktar != null ? s.miktar + ' adet · ' : ''}${s.tutar != null ? gfTl(s.tutar) : ''}</small></li>`).join('');
       const bilgi = `<li><small>${esc(x.no)} · ${x.nebimTedarikci ? 'Nebim carisi ' + esc(x.nebimTedarikci) : 'Nebim\'de tedarikçi carisi yok'} · ${x.eslesenSatir}/${x.satirSayisi} satır eşleşti</small></li>`;
-      return `<details class="ua-b"><summary><span class="bn">${esc(x.satici || '—')}<small class="gf-sub">${x.tarih ? x.tarih.split('-').reverse().join('.') : ''} · ${t}</small></span><span class="bc"><i class="${dc}">${dl}</i></span></summary><ul>${bilgi}${eks ? eks : ''}</ul></details>`;
+      return `<details class="ua-b"><summary><span class="bn">${esc(x.satici || '—')}<small class="gf-sub">${gfTarih(x.tarih)} · ${tt}</small></span><span class="bc"><i class="${dc}">${dl}</i></span></summary><ul>${bilgi}${eks}</ul></details>`;
     }).join('');
+  }
+  async function gfSend() {
+    if (!cfg || gfSending) return;
+    const p = gfPending();
+    if (p && (Date.now() - p.at) / 60000 < UA_WARN_MIN) return;
+    gfSave(null); gfLastErr = ''; gfSending = true; gfRender();
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+    try {
+      const base = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
+      const r = await fetch(`${base}/issues`, {
+        method: 'POST', cache: 'no-store', signal: ctl.signal,
+        headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: GF_TITLE, body: `Telefondan gelen fatura çekme isteği (${new Date().toLocaleString('tr-TR')}). Yalnızca çekip eşleştirir; Nebim'e yazmaz.` }),
+      });
+      if (!r.ok) throw Object.assign(new Error(`GitHub ${r.status}`), { why: r.status === 401 ? 'Token geçersiz (Menü → Bağlantı ayarları).' : (r.status === 403 || r.status === 404) ? "Token'ın Issues: Read and write yetkisi yok." : '' });
+      const j = await r.json().catch(() => null);
+      if (!j || !j.number) throw new Error('GitHub isteği doğrulamadı');
+      gfSave({ no: j.number, at: Date.now() });
+    } catch (e) {
+      gfLastErr = `⚠ <b>İstek gönderilemedi.</b> ${e.why || (e.name === 'AbortError' ? 'GitHub yanıt vermedi.' : 'İnternet bağlantısını kontrol edin.')} <span class="sm">(${esc(e.message)})</span>`;
+    } finally { clearTimeout(to); gfSending = false; gfRender(); }
   }
   let gfPrevFocus = null;
   function openGfPage() {
@@ -2597,9 +2658,9 @@
   }
   $('m-gf').onclick = openGfPage;
   $('gf-back').onclick = closeGfPage;
+  $('gf-run').onclick = gfSend;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('gf-page').hidden) closeGfPage(); });
   $('gf-filt').addEventListener('click', (e) => { const b = e.target.closest('.gf-chip'); if (!b) return; gfSel = b.dataset.k; gfRender(); });
-
   $('m-ua').onclick = openUaPage;
   $('ua-back').onclick = closeUaPage;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('ua-page').hidden) closeUaPage(); });
