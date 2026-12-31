@@ -825,6 +825,12 @@
         <div class="paynote" id="pay-note" hidden></div>
       </div>
 
+      <div class="card" id="mpcard" hidden>
+        <div class="card-h"><h2>Pazar yeri tahsilatı</h2><span class="meta" id="mp-meta"></span></div>
+        <div id="mp"></div>
+        <div class="paynote">Pazar yeri ödemesiyle girilen fişler. Online satışın parası olduğu için mağaza cirosuna, adedine, fiş sayısına ve Tümü toplamına dahil değil; online satışlar Ticimax'tan sayılır.</div>
+      </div>
+
       <div class="card">
         <div class="card-h"><h2 id="c-title">Saatlik satış</h2><span class="meta" id="c-meta"></span></div>
         <div class="readout" id="c-readout" aria-live="polite"></div>
@@ -940,7 +946,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 18;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 19;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -1413,6 +1419,8 @@
   const PROCESS = { R: 'Peşin satış', RI: 'Taksitli satış' };
   // Ödeme şekli fişin gerçek ödeme satırlarından gelir (Peşin/Taksitli satış türüdür, ödeme şekli değil).
   const PAY = { K: 'Kredi kartı', N: 'Nakit', B: 'Banka (havale/EFT)', M: 'Mobil ödeme', H: 'Hediye kartı', C: 'Kredi çeki', D: 'Diğer', A: 'Açık hesap (taksit)' };
+  const MP_NAME = { PT: 'Trendyol', PH: 'Hepsiburada', PN: 'N11', PF: 'FLO', PA: 'Amazon', PC: 'Çiçeksepeti', PP: 'Pazarama' };
+  for (const [c, n] of Object.entries(MP_NAME)) PAY[c] = `${n} (pazar yeri)`;
   const payLabel = (pay) => (pay && pay.length ? pay.map(([c]) => PAY[c] || c).join(' + ') : '');
   const monthCache = new Map();
   let receiptLimit = 30, allBrandsAll = false;
@@ -1614,6 +1622,14 @@
       for (const f of files) for (const [d, amt] of f.col || []) if (d >= a && d <= b) { collections.gross += amt; collections.count++; }
       collections.gross = r2(collections.gross);
     }
+    // Pazar yeri tahsilatı (ay dosyasında mp; bu fişler/paylar receipts içinde yok, ciroya girmez)
+    const mpm = new Map();
+    for (const f of files) for (const [d, , no, code, amt] of f.mp || []) {
+      if (d < a || d > b) continue;
+      const g = mpm.get(code) || mpm.set(code, { code, name: MP_NAME[code] || code, gross: 0, ids: new Set() }).get(code);
+      g.gross += amt; g.ids.add(`${d}|${no}`);
+    }
+    const marketplace = [...mpm.values()].map((g) => ({ code: g.code, name: g.name, gross: r2(g.gross), receipts: g.ids.size })).sort((p, q) => q.gross - p.gross);
     const cName = (x) => (x.it === 1 ? (x.cat || '(Kategorisiz)') : GENERAL);
     const categories = groupBy(lines, cName, (x) => ({ name: cName(x), general: x.it !== 1 }));
     const genName = (x) => x.gender || '(Belirtilmemiş)';
@@ -1623,7 +1639,7 @@
     const days = Math.round((pd(b) - pd(a)) / 864e5) + 1;
     return {
       label: a === b ? 'Seçilen gün' : `Seçilen ${days} gün`, from: a, to: b, days, totals: T, prev: null, lastYear: null,
-      byProcess: withShare(byProcess, T.gross, 5), byPayment, paySplit, collections, groups: withShare(groups, T.gross, 8), brands: withShare(brands, T.gross, 10),
+      byProcess: withShare(byProcess, T.gross, 5), byPayment, paySplit, collections, marketplace, groups: withShare(groups, T.gross, 8), brands: withShare(brands, T.gross, 10),
       products: products.slice(0, 15).map((x) => ({ ...x, share: T.gross ? r2((x.gross / T.gross) * 100) : 0 })),
       brandCount: brands.filter((x) => !x.general).length,
       categories: withShare(categories, T.gross, 8), genders: withShare(genders, coded, 6),
@@ -1704,6 +1720,7 @@
       renderList($('categories'), P.categories, {});
     }
     renderProcess(P);
+    renderMarket(P);
     if (P._receipts) renderReceipts(P); else renderRecent();
   }
   $('products-more').onclick = () => { showAllProducts = true; render(); };
@@ -1772,6 +1789,18 @@
     if (c && c.count) note.textContent = `Bu dönemde taksit tahsilatı: ${tl(c.gross)} · ${nf0.format(c.count)} ödeme (fişten ayrı, ciroya dahil değil)`;
     else if (c && hasA) note.textContent = 'Açık hesap: taksitli satışta fişte ödenmeyen kalan tutar; müşteri sonradan öder.';
     note.hidden = !(c && (c.count || hasA));
+  }
+
+  // Pazar yeri tahsilatı: pazar yeri kart tipi / pazar yeri EFT hesabıyla ödenen fişler (mağaza cirosundan çıkarılmış)
+  const MP_COLOR = { PT: 'var(--k-ty)', PH: 'var(--k-hb)', PN: 'var(--k-n11)', PF: 'var(--p-m)', PA: 'var(--p-h)', PC: 'var(--p-n)', PP: 'var(--p-b)' };
+  function renderMarket(P) {
+    const list = (P.marketplace || []).filter((x) => x.gross !== 0);
+    $('mpcard').hidden = !list.length;
+    if (!list.length) return;
+    const tot = list.reduce((s, x) => s + x.gross, 0), n = list.reduce((s, x) => s + x.receipts, 0);
+    $('mp-meta').textContent = `${tl(tot)} · ${nf0.format(n)} fiş`;
+    renderSplit($('mp'), list.map((x) => ({ ...x, share: tot ? r2((x.gross / tot) * 100) : 0 })),
+      (x) => MP_COLOR[x.code] || 'var(--general)', 'Pazar yeri tahsilatı dağılımı', (x) => `${nf0.format(x.receipts)} fiş`);
   }
 
   // Tarih sekmesi: seçilen dönemin tüm fişleri; dokununca satırları açılır.
