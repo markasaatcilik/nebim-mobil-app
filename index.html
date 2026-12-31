@@ -251,6 +251,31 @@
 
   /* Son satışlar */
   .recent { display: grid; grid-template-columns: minmax(0, 1fr); }
+  /* Alttan açılan sayfa (alacak ayrıntısı) */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(10, 8, 30, .38); z-index: 60; opacity: 0; transition: opacity .22s ease; }
+  .sheet-bg.on { opacity: 1; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; max-height: 86vh; overflow-y: auto; overscroll-behavior: contain;
+    background: var(--solid, var(--surface)); border-radius: 22px 22px 0 0; padding: 8px 18px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 40px rgba(20, 10, 60, .18); transform: translateY(100%); transition: transform .26s cubic-bezier(.2, .8, .2, 1); }
+  .sheet.on { transform: none; }
+  @media (min-width: 640px) { .sheet { left: 50%; right: auto; width: 600px; margin-left: -300px; } }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 4px auto 12px; }
+  .sheet .sh-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .sheet .sh-h h3 { margin: 0; font-size: 18px; font-weight: 750; letter-spacing: -0.02em; }
+  .sheet .sh-h b { font-size: 22px; font-weight: 750; white-space: nowrap; }
+  .sheet .sh-sub { color: var(--ink3); font-size: 13px; margin: 2px 0 14px; }
+  .sheet .oi { border-top: 1px solid var(--line); padding: 12px 0; }
+  .sheet .oi-h { display: flex; justify-content: space-between; gap: 10px; font-weight: 650; font-size: 14.5px; }
+  .sheet .oi-h span:last-child { white-space: nowrap; }
+  .sheet .oi-m { color: var(--ink3); font-size: 12.5px; margin-top: 2px; }
+  .sheet .oi-it { font-size: 14px; margin-top: 6px; }
+  .sheet .oi-it small { color: var(--ink3); }
+  .sheet .oi-due { font-size: 12.5px; margin-top: 6px; color: var(--ink2); }
+  .sheet .oi-due .late { color: var(--neg, #d23); font-weight: 650; }
+  .sheet .sh-note { color: var(--ink3); font-size: 12px; margin-top: 10px; line-height: 1.45; }
+  .sheet .sh-close { display: block; width: 100%; margin-top: 14px; }
+  #recv .r { cursor: pointer; }
+  #recv .r .val::after { content: ' ›'; color: var(--ink3); font-weight: 500; }
   /* Akordeon kartlar: başlığa dokununca açılır/kapanır; kapalıyken başlıkta kısa özet */
   .card.acc > .card-h { cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; align-items: center; }
   .card.acc > .card-h h2 { flex: none; }
@@ -972,7 +997,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 25;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 26;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -1853,16 +1878,74 @@
     const list = recvAll ? R.list : R.list.slice(0, 10);
     for (const x of list) {
       const letter = (x.name || '?').trim().charAt(0).toLocaleUpperCase('tr-TR');
-      box.append(el('div', { class: 'r' },
+      const row = el('div', { class: 'r', role: 'button', tabindex: '0', 'aria-label': `${x.name}, ${tl(x.amount)} borç; ayrıntı` },
         el('div', { class: 'av', text: letter }),
         el('div', { style: 'min-width:0' },
           el('div', { class: 'what', text: x.name }),
           el('div', { class: 'when', text: x.last ? `Son işlem ${dYear(x.last)}` : '' })),
-        el('div', { class: 'val', text: tl(x.amount) })));
+        el('div', { class: 'val', text: tl(x.amount) }));
+      row.onclick = () => openDebtSheet(x);
+      row.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDebtSheet(x); } };
+      box.append(row);
     }
     moreToggle('recv-more', R.list.length > 10, recvAll, 'Tümünü göster');
     const cr = R.credit && R.credit.count ? ` Ayrıca ${nf0.format(R.credit.count)} müşterinin ${tl(R.credit.total)} fazla ödemesi (alacağı) var; toplama dahil değil.` : '';
     $('recv-note').textContent = 'Veresiye (açık hesap) satılıp borcu hâlâ açık olan müşteriler; Nebim cari bakiyesinden (borç − tahsilat). Seçilen tarihten bağımsız, bugünkü durum. Tahsilat girilince borç kapanır ve müşteri listeden düşer.' + cr;
+  }
+  // Müşteriye dokununca: borcun kaldığı fişler ve ürünler (alttan açılan sayfa). Ödemeler en eski borçtan düşülmüş (FIFO).
+  function openDebtSheet(x) {
+    closeDebtSheet(true);
+    const bg = el('div', { class: 'sheet-bg' });
+    const sh = el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${x.name} borç ayrıntısı` });
+    sh.append(el('div', { class: 'grab', 'aria-hidden': 'true' }),
+      el('div', { class: 'sh-h' }, el('h3', { text: x.name }), el('b', { text: tl(x.amount) })),
+      el('div', { class: 'sh-sub', text: x.last ? `Kalan borç · son işlem ${dYear(x.last)}` : 'Kalan borç' }));
+    const open = x.open || [];
+    const today = data.today || '';
+    if (!open.length) sh.append(el('div', { class: 'empty', text: 'Fiş ayrıntısı yok (eski veri). Birkaç dakika içinde gelir.' }));
+    for (const e of open) {
+      const box = el('div', { class: 'oi' },
+        el('div', { class: 'oi-h' }, el('span', { text: e.other ? 'Fişsiz borç kaydı' : `${dYear(e.d)} · ${e.no}` }), el('span', { text: `kalan ${tl(e.rest)}` })),
+        el('div', { class: 'oi-m', text: `Fiş ${tl(e.total)} · ödenen ${tl(e.paid)}` }));
+      for (const it of e.items || []) {
+        box.append(el('div', { class: 'oi-it' }, document.createTextNode(it.name),
+          el('small', { text: `${it.brand && !it.name.toLocaleLowerCase('tr').includes(it.brand.toLocaleLowerCase('tr')) ? ' · ' + it.brand : ''} · ${qty(it.qty)} adet · ${tl(it.gross)}` })));
+      }
+      if (e.due && e.due.length) {
+        const d = el('div', { class: 'oi-due' }, document.createTextNode('Vade: '));
+        e.due.forEach(([dd, a], i) => {
+          if (i) d.append(document.createTextNode(', '));
+          d.append(el('span', { class: dd < today ? 'late' : '', text: `${dYear(dd)} ${tl(a)}${dd < today ? ' (geçti)' : ''}` }));
+        });
+        box.append(d);
+      }
+      sh.append(box);
+    }
+    const sum = r2(open.reduce((s, e) => s + e.rest, 0));
+    sh.append(el('div', { class: 'sh-note', text: 'Ödemeler en eski borçtan başlayarak düşülmüştür; kalan, en yeni fişlerde görünür.'
+      + (open.length && Math.abs(sum - x.amount) > 0.5 ? ` Not: fişlerin kalanı (${tl(sum)}) cari bakiyeden (${tl(x.amount)}) farklı.` : '') }));
+    const close = el('button', { class: 'btn sh-close', text: 'Kapat' });
+    close.onclick = () => closeDebtSheet();
+    bg.onclick = () => closeDebtSheet();
+    sh.append(close);
+    document.body.append(bg, sh);
+    openDebtSheet.last = document.activeElement;
+    requestAnimationFrame(() => { bg.classList.add('on'); sh.classList.add('on'); close.focus({ preventScroll: true }); });
+    // aşağı kaydırarak kapat
+    let y0 = null;
+    sh.addEventListener('touchstart', (ev) => { y0 = sh.scrollTop <= 0 ? ev.touches[0].clientY : null; }, { passive: true });
+    sh.addEventListener('touchend', (ev) => { if (y0 != null && ev.changedTouches[0].clientY - y0 > 80) closeDebtSheet(); y0 = null; }, { passive: true });
+    closeDebtSheet.esc = (ev) => { if (ev.key === 'Escape') closeDebtSheet(); };
+    document.addEventListener('keydown', closeDebtSheet.esc);
+  }
+  function closeDebtSheet(now) {
+    const sh = document.querySelector('.sheet'), bg = document.querySelector('.sheet-bg');
+    if (!sh) return;
+    document.removeEventListener('keydown', closeDebtSheet.esc);
+    if (now) { sh.remove(); bg && bg.remove(); return; }
+    sh.classList.remove('on'); bg && bg.classList.remove('on');
+    setTimeout(() => { sh.remove(); bg && bg.remove(); }, 260);
+    if (openDebtSheet.last && openDebtSheet.last.focus) openDebtSheet.last.focus({ preventScroll: true });
   }
   $('recv-more').onclick = () => { recvAll = !recvAll; renderReceivables(); if (!recvAll) backTo('recv-more'); };
   // ---------- Akordeon kartlar (yalnızca görünüm) ----------
