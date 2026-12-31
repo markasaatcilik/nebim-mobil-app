@@ -972,7 +972,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 24;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 25;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -1007,6 +1007,10 @@
   if (!TABS.includes(tab)) tab = 'today';
   if (!SHOPS.includes(shop)) shop = 'magaza';
   let showAllProducts = false;
+  // 'Tümünü göster' düğmeleri aç-kapa: açıkken 'Daha az göster' olur; daraltınca kartın başına kayar (yalnızca görünüm)
+  function moreToggle(id, has, open, label) { const b = $(id); b.hidden = !has; b.textContent = open ? 'Daha az göster' : label; b.setAttribute('aria-expanded', String(!!open)); }
+  function moreStep(id, total, limit, first, label) { const b = $(id); const less = total <= limit && limit > first; b.hidden = total <= first; b.dataset.less = less ? '1' : ''; b.textContent = less ? 'Daha az göster' : label; }
+  function backTo(id) { const c = $(id).closest('.card'); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); }
 
   // ---------- Ayarlar ----------
   function loadCfg() { try { return JSON.parse(localStorage.getItem(LS_CFG)); } catch { return null; } }
@@ -1743,7 +1747,7 @@
     const prods = showAllProducts ? P.products : P.products.slice(0, 8);
     $('products-meta').textContent = P.products.length ? `ilk ${P.products.length}` : '';
     renderList($('products'), prods, { product: true, rank: true });
-    $('products-more').hidden = showAllProducts || P.products.length <= 8;
+    moreToggle('products-more', P.products.length > 8, showAllProducts, 'Tümünü göster');
     renderList($('groups'), P.groups, {});
     // Kategori ve cinsiyet (eski veride yoksa kart gizlenir)
     $('catcard').hidden = !P.categories;
@@ -1756,7 +1760,7 @@
     renderReceivables();
     if (P._receipts) renderReceipts(P); else renderRecent();
   }
-  $('products-more').onclick = () => { showAllProducts = true; render(); };
+  $('products-more').onclick = () => { showAllProducts = !showAllProducts; render(); if (!showAllProducts) backTo('products-more'); };
 
   function renderList(box, items, opt) {
     box.replaceChildren();
@@ -1856,11 +1860,11 @@
           el('div', { class: 'when', text: x.last ? `Son işlem ${dYear(x.last)}` : '' })),
         el('div', { class: 'val', text: tl(x.amount) })));
     }
-    $('recv-more').hidden = recvAll || R.list.length <= 10;
+    moreToggle('recv-more', R.list.length > 10, recvAll, 'Tümünü göster');
     const cr = R.credit && R.credit.count ? ` Ayrıca ${nf0.format(R.credit.count)} müşterinin ${tl(R.credit.total)} fazla ödemesi (alacağı) var; toplama dahil değil.` : '';
     $('recv-note').textContent = 'Veresiye (açık hesap) satılıp borcu hâlâ açık olan müşteriler; Nebim cari bakiyesinden (borç − tahsilat). Seçilen tarihten bağımsız, bugünkü durum. Tahsilat girilince borç kapanır ve müşteri listeden düşer.' + cr;
   }
-  $('recv-more').onclick = () => { recvAll = true; renderReceivables(); };
+  $('recv-more').onclick = () => { recvAll = !recvAll; renderReceivables(); if (!recvAll) backTo('recv-more'); };
   // ---------- Akordeon kartlar (yalnızca görünüm) ----------
   // data-acc="anahtar" olan kartlar başlığa dokununca açılır/kapanır; varsayılan kapalı (data-acc-open: varsayılan açık).
   // Durum bu telefonda localStorage'da (nm.acc) saklanır. Kapalıyken başlıkta kısa özet görünür.
@@ -1949,7 +1953,8 @@
     const list = P._receipts || [];
     $('recent-title').textContent = 'Fişler';
     $('recent-meta').textContent = list.length ? `${list.length} fiş` : '';
-    $('recent-more').hidden = list.length <= receiptLimit;
+    // Daha fazla: 30'ar artar; hepsi göründüğünde düğme 'Daha az göster' olur ve ilk 30'a döner
+    moreStep('recent-more', list.length, receiptLimit, 30, 'Daha fazla fiş göster');
     if (!list.length) { box.append(el('div', { class: 'empty', text: 'Bu dönemde fiş yok.' })); return; }
     for (const rc of list.slice(0, receiptLimit)) {
       const first = rc.lines[0] || {};
@@ -1979,7 +1984,7 @@
       box.append(row, detail);
     }
   }
-  $('recent-more').onclick = () => { receiptLimit += 30; render(); };
+  $('recent-more').onclick = (e) => { const less = e.currentTarget.dataset.less === '1'; receiptLimit = less ? 30 : receiptLimit + 30; render(); if (less) backTo('recent-more'); };
 
   function renderRecent() {
     $('recent-title').textContent = 'Son satışlar'; $('recent-meta').textContent = ''; $('recent-more').hidden = true;
@@ -2030,8 +2035,8 @@
   // Filtre denetimleri
   $('on-marka').onchange = () => { onState.marka = $('on-marka').value; saveOn(); onLimit = 30; renderOnline(); };
   $('on-kanal').onchange = () => { onState.kanal = $('on-kanal').value; saveOn(); onLimit = 30; renderOnline(); };
-  $('on-more').onclick = () => { onLimit += 30; renderOnline(); };
-  $('on-brands-more').onclick = () => { onAllBrands = true; renderOnline(); };
+  $('on-more').onclick = (e) => { const less = e.currentTarget.dataset.less === '1'; onLimit = less ? 30 : onLimit + 30; renderOnline(); if (less) backTo('on-more'); };
+  $('on-brands-more').onclick = () => { onAllBrands = !onAllBrands; renderOnline(); if (!onAllBrands) backTo('on-brands-more'); };
 
   // ---------- "Şimdi çek": GitHub'a istek bırak, bilgisayar 3 dakikada bir bakıp çeker ----------
   // İstek = nebim-mobil deposunda "Ticimax şimdi çek" başlıklı issue (telefon token'ı: Issues okuma-yazma).
@@ -2233,7 +2238,7 @@
     const box = $('on-brands'); box.replaceChildren();
     $('on-brands-meta').textContent = A.brands.length ? `${A.brands.length} marka` : '';
     const shown = onAllBrands ? A.brands : A.brands.slice(0, 10);
-    $('on-brands-more').hidden = onAllBrands || A.brands.length <= 10;
+    moreToggle('on-brands-more', A.brands.length > 10, onAllBrands, 'Tüm markaları göster');
     if (!A.brands.length) box.append(el('div', { class: 'empty', text: 'Bu dönemde online satış yok.' }));
     const max = Math.max(1, ...A.brands.map((b) => b.gross));
     shown.forEach((b, i) => {
@@ -2256,7 +2261,7 @@
     // Sipariş listesi + detay
     const lb = $('on-list'); lb.replaceChildren();
     $('on-orders-meta').textContent = A.list.length ? `${A.list.length} sipariş` : '';
-    $('on-more').hidden = A.list.length <= onLimit;
+    moreStep('on-more', A.list.length, onLimit, 30, 'Daha fazla sipariş göster');
     if (!A.list.length) lb.append(el('div', { class: 'empty', text: 'Bu dönemde sipariş yok.' }));
     for (const o of A.list.slice(0, onLimit)) {
       const [id, no, d, t, durum, iptal, kanal, kanalHam] = o.s;
@@ -2338,7 +2343,7 @@
     const named = A.brands.filter((b) => !b.general);
     $('a-brands-meta').textContent = named.length ? `${named.length} marka` : '';
     const shown = allBrandsAll ? A.brands : A.brands.slice(0, 15);
-    $('a-brands-more').hidden = allBrandsAll || A.brands.length <= 15;
+    moreToggle('a-brands-more', A.brands.length > 15, allBrandsAll, 'Tüm markaları göster');
     if (!A.brands.length) box.append(el('div', { class: 'empty', text: 'Bu dönemde satış yok.' }));
     const max = Math.max(1, ...A.brands.map((b) => Math.max(0, b.sq) + Math.max(0, b.oq)));
     let n = 0;
@@ -2359,7 +2364,7 @@
     const og = onIndex && onIndex.generatedAt ? new Date(onIndex.generatedAt) : null;
     $('a-foot').textContent = `Mağaza: Nebim V3 · Online: Ticimax${og ? ` (son çekim ${og.toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })})` : ''} · KDV dahil · iade/iptal düşülmüş`;
   }
-  $('a-brands-more').onclick = () => { allBrandsAll = true; renderAll(); };
+  $('a-brands-more').onclick = () => { allBrandsAll = !allBrandsAll; renderAll(); if (!allBrandsAll) backTo('a-brands-more'); };
 
   // ---------- Grafik (tek seri, SVG) ----------
   function chartSeries(P) {
