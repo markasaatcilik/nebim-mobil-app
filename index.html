@@ -700,24 +700,61 @@
   html[data-look="cam"] .scrim { background: rgba(0,0,0,.24); }
   html[data-look="cam"] .drawer .dr-group { background: var(--dg); border: 1px solid var(--dg-b); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-  /* Ürün aktarımı kutusu */
-  .ua-head { display: flex; gap: 10px; align-items: flex-start; }
+  /* ---- Ürün aktarımı sayfası (nötr cam) ---- */
+  .uapage { position: fixed; inset: 0; z-index: 40; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    background: rgba(242,242,246,.86); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
+    transform: translateX(100%); transition: transform .3s cubic-bezier(.3,.8,.2,1); }
+  .uapage.in { transform: none; }
+  @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .uapage { background: rgba(14,14,16,.86); } }
+  html[data-theme="dark"] .uapage { background: rgba(14,14,16,.86); }
+  .ua-top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 12px 10px;
+    background: rgba(127,127,127,.08); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(127,127,127,.16); }
+  .ua-top h2 { margin: 0; font-size: 19px; letter-spacing: -0.02em; flex: 1; }
+  .ua-sub { font-size: 12.5px; color: var(--ink3); }
+  .ua-body { max-width: 640px; margin: 0 auto; padding: 14px 14px calc(30px + env(safe-area-inset-bottom)); display: grid; gap: 10px; }
+  .ua-card { background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.8); border-radius: 20px; padding: 14px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.06); display: grid; gap: 12px; }
+  @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .ua-card { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.09); } }
+  html[data-theme="dark"] .ua-card { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.09); }
+  .ua-h { font-size: 12px; font-weight: 650; color: var(--ink3); text-transform: uppercase; letter-spacing: .05em; margin: 10px 6px 0; }
+  .ua-note { font-size: 12.5px; color: var(--ink3); line-height: 1.4; }
+  .ua-head { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
   .ua-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex: none; background: var(--ink3); }
+  .dr-item .ua-dot { margin-top: 0; }
   .ua-dot.ok { background: #30b566; } .ua-dot.err { background: #e5484d; } .ua-dot.run { background: #8e8e93; animation: uaPulse 1.2s ease-in-out infinite; }
   @keyframes uaPulse { 50% { opacity: .35; } }
-  .ua-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .ua-nums div { background: rgba(127,127,127,.10); border-radius: 12px; padding: 8px 6px; text-align: center; }
+  .ua-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .ua-nums div { background: rgba(127,127,127,.10); border-radius: 12px; padding: 8px 4px; text-align: center; }
   .ua-nums b { display: block; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .ua-nums span { font-size: 11.5px; color: var(--ink3); }
+  .ua-nums span { font-size: 11px; color: var(--ink3); line-height: 1.2; display: block; }
   .ua-err { font-size: 13px; color: #d93036; background: rgba(229,72,77,.10); border-radius: 10px; padding: 8px 10px; overflow-wrap: anywhere; }
-  .ua-det { font-size: 13px; }
-  .ua-det summary { cursor: pointer; font-weight: 600; color: var(--ink2); padding: 4px 0; list-style-position: inside; }
-  .ua-det ul { margin: 6px 0 2px; padding: 0 0 0 2px; list-style: none; display: grid; gap: 6px; }
-  .ua-det li { line-height: 1.35; overflow-wrap: anywhere; }
-  .ua-det li small { display: block; color: var(--ink3); }
-  .ua-det pre { margin: 6px 0 0; font: 11px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink2);
-    background: rgba(127,127,127,.08); border-radius: 10px; padding: 8px; max-height: 220px; overflow: auto; }
-  /* Görünüm seçimi (menüde) */
+  .ua-empty { font-size: 13.5px; color: var(--ink3); }
+  .ua-brands { gap: 0; padding: 4px 14px; }
+  .ua-b { border-top: 1px solid rgba(127,127,127,.15); }
+  .ua-b:first-child { border-top: 0; }
+  .ua-b summary { display: flex; align-items: center; gap: 10px; padding: 12px 0; cursor: pointer; list-style: none; }
+  .ua-b summary::-webkit-details-marker { display: none; }
+  .ua-b summary::after { content: '›'; color: var(--ink3); font-size: 20px; transition: transform .2s; }
+  .ua-b[open] summary::after { transform: rotate(90deg); }
+  .ua-b .bn { flex: 1; font-weight: 600; font-size: 15px; min-width: 0; }
+  .ua-b .bc { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+  .ua-b i, .ua-run i { font-style: normal; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 8px; background: rgba(127,127,127,.12); color: var(--ink2); white-space: nowrap; }
+  .ua-b i.ok { background: rgba(48,181,102,.14); color: #1f8a4c; }
+  .ua-b i.te { background: rgba(255,159,10,.15); color: #b26a00; }
+  .ua-run i.er { background: rgba(229,72,77,.12); color: #d93036; }
+  .ua-b ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+  .ua-b li { font-size: 13.5px; line-height: 1.35; overflow-wrap: anywhere; }
+  .ua-b li small { display: block; color: var(--ink3); font-size: 12px; }
+  .ua-b li small em { font-style: normal; color: #b26a00; }
+  .ua-b li.sk b { color: var(--ink2); }
+  .ua-runs { gap: 0; padding: 4px; }
+  .ua-run { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 14px; background: none; text-align: left; cursor: pointer; font-size: 14px; color: var(--ink); }
+  .ua-run small { display: block; font-size: 11.5px; color: var(--ink3); }
+  .ua-run .rc { font-size: 13px; color: var(--ink2); }
+  .ua-run.on { background: rgba(127,127,127,.14); }
+  .ua-det summary { cursor: pointer; font-weight: 600; color: var(--ink2); font-size: 13.5px; }
+  .ua-det pre { margin: 8px 0 0; font: 11px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink2);
+    background: rgba(127,127,127,.08); border-radius: 10px; padding: 8px; max-height: 260px; overflow: auto; }  /* Görünüm seçimi (menüde) */
   .look-row { display: grid; gap: 8px; padding: 10px 12px 12px; }
   .look-row .lt { font-size: 12.5px; color: var(--ink3); font-weight: 600; }
   .look-row .seg { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
@@ -758,24 +795,15 @@
     <button class="btn-p" id="on-pull">Şimdi çek</button>
   </div>
 
-  <div class="dr-sec">Ürün aktarımı (Ticimax → Nebim)</div>
-  <div class="dr-group dr-pull ua">
-    <div class="ua-head">
-      <span class="ua-dot" id="ua-dot" aria-hidden="true"></span>
-      <div class="txt" id="ua-msg" role="status" aria-live="polite">—</div>
-    </div>
-    <div class="ua-nums" id="ua-nums" hidden>
-      <div><b id="ua-n-add">0</b><span>eklendi</span></div>
-      <div><b id="ua-n-skip">0</b><span>atlandı</span></div>
-      <div><b id="ua-n-err">—</b><span>hata</span></div>
-    </div>
-    <div class="ua-err" id="ua-err" hidden></div>
-    <details class="ua-det" id="ua-add-d" hidden><summary>Eklenen ürünler</summary><ul id="ua-add"></ul></details>
-    <details class="ua-det" id="ua-skip-d" hidden><summary>Atlanan ürünler ve nedeni</summary><ul id="ua-skip"></ul></details>
-    <details class="ua-det" id="ua-log-d" hidden><summary>Log özeti</summary><pre id="ua-log"></pre></details>
-    <button class="btn-p" id="ua-run">Şimdi aktar</button>
+  <div class="dr-sec">Ürün aktarımı</div>
+  <div class="dr-group">
+    <button class="dr-item" id="m-ua">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span>
+      <span class="tx"><b>Ticimax → Nebim</b><span id="m-ua-st">Her gün 12:00</span></span>
+      <span class="ua-dot" id="m-ua-dot" aria-hidden="true"></span>
+      <span class="go" aria-hidden="true">›</span>
+    </button>
   </div>
-
   <div class="dr-sec">Diğer</div>
   <div class="dr-group">
     <button class="dr-item" id="m-refresh">
@@ -814,6 +842,36 @@
   <div class="dr-foot" id="dr-foot">Mağaza: Nebim V3 · Online: Ticimax</div>
 </nav>
 
+<!-- ===== Ürün aktarımı sayfası (menüden açılır) ===== -->
+<section class="uapage" id="ua-page" role="dialog" aria-modal="true" aria-labelledby="ua-title" hidden>
+  <header class="ua-top">
+    <button class="iconbtn" id="ua-back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+    <h2 id="ua-title">Ürün aktarımı</h2>
+    <span class="ua-sub">Ticimax → Nebim</span>
+  </header>
+  <div class="ua-body">
+    <div class="ua-card">
+      <div class="ua-head">
+        <span class="ua-dot" id="ua-dot" aria-hidden="true"></span>
+        <div class="txt" id="ua-msg" role="status" aria-live="polite">—</div>
+      </div>
+      <div class="ua-nums" id="ua-nums" hidden>
+        <div><b id="ua-n-add">0</b><span>eklendi</span></div>
+        <div><b id="ua-n-skip">0</b><span>atlandı</span></div>
+        <div><b id="ua-n-ted">0</b><span>tedarikçi eksik</span></div>
+        <div><b id="ua-n-err">—</b><span>hata</span></div>
+      </div>
+      <div class="ua-err" id="ua-err" hidden></div>
+      <button class="btn-p" id="ua-run">Şimdi aktar</button>
+      <div class="ua-note">Her gün 12:00'de kendiliğinden çalışır. Nebim'de olmayan ürünler eklenir; mevcut kartlara dokunulmaz.</div>
+    </div>
+    <div class="ua-h" id="ua-brand-h">Marka özeti</div>
+    <div class="ua-card ua-brands" id="ua-brands"></div>
+    <div class="ua-h" id="ua-runs-h" hidden>Önceki aktarımlar</div>
+    <div class="ua-card ua-runs" id="ua-runs" hidden></div>
+    <details class="ua-det ua-card" id="ua-log-d" hidden><summary>Log özeti</summary><pre id="ua-log"></pre></details>
+  </div>
+</section>
 <div class="wrap">
 
   <!-- ===== Ayarlar ===== -->
@@ -1057,7 +1115,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 30;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 31;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -2395,11 +2453,12 @@
   const uaPending = () => { try { return JSON.parse(localStorage.getItem(LS_UA)); } catch { return null; } };
   const uaSave = (p) => (p ? localStorage.setItem(LS_UA, JSON.stringify(p)) : localStorage.removeItem(LS_UA));
   const KAYNAK = { gunluk: 'günlük 12:00', telefon: 'telefondan' };
+  let uaSel = 0;   // 0 = son aktarım; 1.. = önceki aktarımlar (data.urunAktarim.gecmis)
+  function uaRuns() { const u = data && data.urunAktarim; if (!u) return []; const { log, gecmis, calisiyor, ...son } = u; return [son, ...(gecmis || [])]; }
   function uaRender() {
     const u = (data && data.urunAktarim) || null, p = uaPending();
-    if (p && u && u.kaynak === 'telefon' && Date.parse(u.zaman) >= p.at - 60000) { uaSave(null); clearTimeout(uaTimer); uaTimer = null; }
+    if (p && u && u.kaynak === 'telefon' && Date.parse(u.zaman) >= p.at - 60000) { uaSave(null); clearTimeout(uaTimer); uaTimer = null; uaSel = 0; }
     const pend = uaPending();
-    const dot = $('ua-dot'), msg = $('ua-msg'), btn = $('ua-run');
     let cls = '', html = '';
     if (uaSending) { cls = 'run'; html = 'İstek gönderiliyor…'; }
     else if (pend) {
@@ -2411,26 +2470,66 @@
     else if (u) {
       cls = u.durum === 'hata' ? 'err' : 'ok';
       const ne = u.durum === 'tamam' ? `${u.eklenen} ürün eklendi` : u.durum === 'yok' ? 'yeni ürün yoktu' : 'hata, ürün eklenmedi';
-      html = `Son çalışma: <b>${hhmm(u.zaman || u.tarih)}</b> (${KAYNAK[u.kaynak] || 'otomatik'}) · ${ne}`;
+      html = `Son aktarım: <b>${hhmm(u.zaman || u.tarih)}</b> (${KAYNAK[u.kaynak] || 'otomatik'}) · ${ne}`;
     } else html = 'Henüz çalışmadı. Her gün 12:00\'de kendiliğinden çalışır.';
-    dot.className = 'ua-dot' + (cls ? ' ' + cls : '');
-    msg.innerHTML = html + '<br><span class="sm">Her gün 12:00\'de otomatik; Nebim\'de olmayan ürünler eklenir.</span>';
+    // Menüdeki satır
+    $('m-ua-dot').className = 'ua-dot' + (cls ? ' ' + cls : '');
+    $('m-ua-st').textContent = pend || uaSending ? 'İstek gönderildi, bekleniyor…' : u && u.calisiyor ? 'Aktarım sürüyor…'
+      : u ? `${hhmm(u.zaman || u.tarih)} · ${u.durum === 'hata' ? 'hata' : `${u.eklenen || 0} eklendi, ${u.atlanan || 0} atlandı`}` : 'Her gün 12:00';
+    if ($('ua-page').hidden) { if (pend && !uaTimer) uaTimer = setTimeout(async () => { uaTimer = null; try { await refresh(); } catch { /* yok */ } uaRender(); }, 30000); return; }
+    // Sayfa
+    $('ua-dot').className = 'ua-dot' + (cls ? ' ' + cls : '');
+    $('ua-msg').innerHTML = html;
+    const btn = $('ua-run');
     btn.disabled = !cfg || uaSending || (!!pend && (Date.now() - pend.at) / 60000 < UA_WARN_MIN) || !!(u && u.calisiyor);
     btn.textContent = pend && (Date.now() - pend.at) / 60000 >= UA_WARN_MIN ? 'Yeniden gönder' : btn.disabled && (pend || uaSending) ? 'Bekleniyor…' : 'Şimdi aktar';
-    $('ua-nums').hidden = !u;
-    if (u) {
-      $('ua-n-add').textContent = u.eklenen || 0; $('ua-n-skip').textContent = u.atlanan || 0;
-      $('ua-n-err').textContent = u.durum === 'hata' ? 'var' : 'yok';
+    const runs = uaRuns(); if (uaSel >= runs.length) uaSel = 0;
+    const r = runs[uaSel] || null;
+    $('ua-nums').hidden = !r;
+    const add = (r && r.eklenenler) || [], skip = (r && r.atlananlar) || [], tedE = add.filter((x) => x.tedarikciEksik);
+    if (r) {
+      $('ua-n-add').textContent = r.eklenen || 0; $('ua-n-skip').textContent = r.atlanan || 0;
+      $('ua-n-ted').textContent = tedE.length; $('ua-n-err').textContent = r.durum === 'hata' ? 'var' : 'yok';
     }
-    $('ua-err').hidden = !(u && u.durum === 'hata' && u.mesaj); if (u && u.mesaj) $('ua-err').textContent = u.mesaj;
-    const li = (a, b) => `<li>${esc(a)}${b ? `<small>${esc(b)}</small>` : ''}</li>`;
-    const add = (u && u.eklenenler) || [], skip = (u && u.atlananlar) || [], log = (u && u.log) || [];
-    $('ua-add-d').hidden = !add.length; $('ua-add').innerHTML = add.map((x) => li(`${x.kod} · ${x.ad}`, x.satis ? `satış ${tl(x.satis)}` : '')).join('');
-    $('ua-skip-d').hidden = !skip.length; $('ua-skip').innerHTML = skip.map((x) => li(`${x.kod} · ${x.ad || ''}`, x.neden)).join('');
+    $('ua-err').hidden = !(r && r.durum === 'hata' && r.mesaj); if (r && r.mesaj) $('ua-err').textContent = r.mesaj;
+    // Marka özeti: marka → eklenen / atlanan / tedarikçi eksik; dokununca ürün listesi açılır
+    const byB = new Map();
+    const g = (m) => { const k = m || 'Marka yok'; if (!byB.has(k)) byB.set(k, { add: [], skip: [] }); return byB.get(k); };
+    add.forEach((x) => g(x.marka).add.push(x)); skip.forEach((x) => g(x.marka).skip.push(x));
+    const rows = [...byB].sort((a, b) => (b[1].add.length + b[1].skip.length) - (a[1].add.length + a[1].skip.length) || a[0].localeCompare(b[0], 'tr'));
+    $('ua-brand-h').textContent = uaSel === 0 ? 'Marka özeti · son aktarım' : `Marka özeti · ${hhmm(r.zaman || r.tarih)}`;
+    $('ua-brands').innerHTML = !r ? '<div class="ua-empty">Henüz aktarım yok.</div>'
+      : !rows.length ? `<div class="ua-empty">${r.durum === 'hata' ? 'Bu aktarımda hata oluştu; ürün eklenmedi.' : 'Bu aktarımda yeni ürün yoktu.'}</div>`
+      : rows.map(([m, v]) => {
+        const te = v.add.filter((x) => x.tedarikciEksik).length;
+        const li = v.add.map((x) => `<li><b>${esc(x.kod)}</b> · ${esc(x.ad)}<small>eklendi${x.satis ? ` · satış ${tl(x.satis)}` : ''}${x.tedarikciEksik ? ` · <em>tedarikçi eksik: ${esc(x.tedarikciEksik)}</em>` : ''}</small></li>`).join('')
+          + v.skip.map((x) => `<li class="sk"><b>${esc(x.kod)}</b> · ${esc(x.ad || '')}<small>atlandı · ${esc(x.neden)}</small></li>`).join('');
+        return `<details class="ua-b"><summary><span class="bn">${esc(m)}</span><span class="bc">${v.add.length ? `<i class="ok">+${v.add.length}</i>` : ''}${v.skip.length ? `<i class="sk">${v.skip.length} atlandı</i>` : ''}${te ? `<i class="te">${te} tedarikçi eksik</i>` : ''}</span></summary><ul>${li}</ul></details>`;
+      }).join('');
+    // Önceki aktarımlar
+    $('ua-runs-h').hidden = $('ua-runs').hidden = runs.length < 2;
+    $('ua-runs').innerHTML = runs.map((x, i) => `<button type="button" class="ua-run${i === uaSel ? ' on' : ''}" data-i="${i}"><span>${hhmm(x.zaman || x.tarih)}<small>${KAYNAK[x.kaynak] || 'otomatik'}</small></span><span class="rc">${x.durum === 'hata' ? '<i class="er">hata</i>' : x.durum === 'yok' ? 'yeni ürün yok' : `+${x.eklenen || 0} · ${x.atlanan || 0} atlandı`}</span></button>`).join('');
+    const log = (u && u.log) || [];
     $('ua-log-d').hidden = !log.length; $('ua-log').textContent = log.join('\n');
     if (pend && !uaTimer) uaTimer = setTimeout(async () => { uaTimer = null; try { await refresh(); } catch { /* yok */ } uaRender(); }, 30000);
   }
-  async function uaSend() {
+  let uaPrevFocus = null;
+  function openUaPage() {
+    closeMenu(true); uaSel = 0; uaPrevFocus = document.activeElement;
+    const pg = $('ua-page'); pg.hidden = false; document.documentElement.classList.add('locked');
+    pg.scrollTop = 0; uaRender(); requestAnimationFrame(() => pg.classList.add('in'));
+    setTimeout(() => $('ua-back').focus({ preventScroll: true }), 60);
+  }
+  function closeUaPage() {
+    const pg = $('ua-page'); if (pg.hidden) return;
+    pg.classList.remove('in'); document.documentElement.classList.remove('locked');
+    setTimeout(() => { pg.hidden = true; }, 220);
+    if (uaPrevFocus && uaPrevFocus.focus) uaPrevFocus.focus({ preventScroll: true });
+  }
+  $('m-ua').onclick = openUaPage;
+  $('ua-back').onclick = closeUaPage;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('ua-page').hidden) closeUaPage(); });
+  $('ua-runs').addEventListener('click', (e) => { const b = e.target.closest('.ua-run'); if (!b) return; uaSel = +b.dataset.i; uaRender(); $('ua-brand-h').scrollIntoView({ behavior: 'smooth', block: 'start' }); });  async function uaSend() {
     if (!cfg || uaSending) return;
     const p = uaPending();
     if (p && (Date.now() - p.at) / 60000 < UA_WARN_MIN) return;
