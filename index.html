@@ -282,6 +282,12 @@
   .sheet .oi-due { font-size: 12.5px; margin-top: 6px; color: var(--ink2); }
   .sheet .oi-due .late { color: var(--neg, #d23); font-weight: 650; }
   .sheet .sh-note { color: var(--ink3); font-size: 12px; margin-top: 10px; line-height: 1.45; }
+  .sheet .sh-tel { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .sheet .sh-tel a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; text-decoration: none;
+    background: var(--accent); color: #fff; font-weight: 650; font-size: 14.5px; -webkit-tap-highlight-color: transparent; }
+  .sheet .sh-tel a:active { transform: scale(.96); }
+  .sheet .sh-tel svg { width: 16px; height: 16px; }
+  .sheet .sh-tel .none { color: var(--ink3); font-size: 13px; }
   body.sheet-lock { position: fixed; left: 0; right: 0; overflow: hidden; }
   #recv .r { cursor: pointer; }
   #recv .r .val::after { content: ' ›'; color: var(--ink3); font-weight: 500; }
@@ -1006,7 +1012,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 27;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 28;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -1914,6 +1920,18 @@
     const top = el('div', { class: 'sh-top' }, el('div', { class: 'grab', 'aria-hidden': 'true' }), xb,
       el('div', { class: 'sh-h' }, el('h3', { text: x.name }), el('b', { text: tl(x.amount) })),
       el('div', { class: 'sh-sub', text: x.last ? `Kalan borç · son işlem ${dYear(x.last)}` : 'Kalan borç' }));
+    // Telefon (Nebim cari iletişim); dokununca arar
+    if (x.phones) {
+      const tels = el('div', { class: 'sh-tel' });
+      if (!x.phones.length) tels.append(el('span', { class: 'none', text: 'Telefon kayıtlı değil' }));
+      for (const p of x.phones) {
+        const a = el('a', { href: `tel:${p.dial}`, 'aria-label': `${x.name} ara: ${p.show}` });
+        a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
+        a.append(document.createTextNode(p.show));
+        tels.append(a);
+      }
+      top.append(tels);
+    }
     const body = el('div', { class: 'sh-body' });
     const open = x.open || [];
     const today = data.today || '';
