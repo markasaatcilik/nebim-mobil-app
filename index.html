@@ -251,6 +251,17 @@
 
   /* Son satışlar */
   .recent { display: grid; grid-template-columns: minmax(0, 1fr); }
+  /* Akordeon kartlar: başlığa dokununca açılır/kapanır; kapalıyken başlıkta kısa özet */
+  .card.acc > .card-h { cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; align-items: center; }
+  .card.acc > .card-h h2 { flex: none; }
+  .acc-r { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .acc-sum { font-size: 13px; color: var(--ink2); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .acc-chev { flex: none; width: 18px; height: 18px; color: var(--ink3); transition: transform .2s ease; }
+  .card.acc:not(.shut) .acc-chev { transform: rotate(180deg); }
+  .card.acc.shut > .card-h { margin-bottom: 0; }
+  .card.acc.shut > :not(.card-h) { display: none !important; }
+  .card.acc.shut > .card-h .meta, .card.acc:not(.shut) .acc-sum { display: none; }
+  .card.acc > .card-h:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
   .recv-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 2px 0 12px; }
   .recv-top span { color: var(--ink2); font-weight: 600; font-size: 14px; }
   .recv-top b { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; }
@@ -826,19 +837,19 @@
         <div class="kpi"><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></span><div class="k">İade</div><div class="v" id="t-ret">—</div></div>
       </div>
 
-      <div class="card" id="paycard">
+      <div class="card" id="paycard" data-acc="pay">
         <div class="card-h"><h2>Ödeme şekli</h2><span class="meta" id="pay-meta"></span></div>
         <div id="process"></div>
         <div class="paynote" id="pay-note" hidden></div>
       </div>
 
-      <div class="card" id="mpcard" hidden>
+      <div class="card" id="mpcard" data-acc="mp" hidden>
         <div class="card-h"><h2>Pazar yeri tahsilatı</h2><span class="meta" id="mp-meta"></span></div>
         <div id="mp"></div>
         <div class="paynote">1 Ocak 2027'den itibaren pazar yeri ödemesiyle (pazar yeri EFT hesabı / kart tipi) girilen fişler. Online satışın parası olduğu için mağaza cirosuna ve Tümü toplamına dahil değil; adet, fiş sayısı ve markalarda yer almaya devam eder. Online ciro Ticimax'tan sayılır.</div>
       </div>
 
-      <div class="card" id="recvcard" hidden>
+      <div class="card" id="recvcard" data-acc="recv" hidden>
         <div class="card-h"><h2>Alacaklar</h2><span class="meta" id="recv-meta"></span></div>
         <div class="recv-top"><span>Toplam alacak</span><b id="recv-total">—</b></div>
         <div class="recent" id="recv"></div>
@@ -846,19 +857,19 @@
         <div class="paynote" id="recv-note">Veresiye (açık hesap) satılıp borcu hâlâ açık olan müşteriler; Nebim cari bakiyesinden (borç − tahsilat). Seçilen tarihten bağımsız, bugünkü durum. Tahsilat girilince borç kapanır ve müşteri listeden düşer.</div>
       </div>
 
-      <div class="card">
+      <div class="card" data-acc="chart" data-acc-open>
         <div class="card-h"><h2 id="c-title">Saatlik satış</h2><span class="meta" id="c-meta"></span></div>
         <div class="readout" id="c-readout" aria-live="polite"></div>
         <div class="chart" id="chart"></div>
         <details><summary>Tablo olarak göster</summary><div id="c-table"></div></details>
       </div>
 
-      <div class="card">
+      <div class="card" data-acc="brands">
         <div class="card-h"><h2>Markalar</h2><span class="meta" id="brands-meta"></span></div>
         <div class="list" id="brands"></div>
       </div>
 
-      <div class="card" id="catcard">
+      <div class="card" id="catcard" data-acc="cat">
         <div class="card-h"><h2>Kategori ve cinsiyet</h2></div>
         <div class="subh">Cinsiyet <span style="font-weight:500;color:var(--ink3)">· yalnızca kodlu ürünler</span></div>
         <div id="genders"></div>
@@ -866,19 +877,19 @@
         <div class="list" id="categories"></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-acc="products">
         <div class="card-h"><h2>Ürünler</h2><span class="meta" id="products-meta"></span></div>
         <div class="list" id="products"></div>
         <button class="more" id="products-more" hidden>Tümünü göster</button>
       </div>
 
-      <div class="card">
+      <div class="card" data-acc="recent">
         <div class="card-h"><h2 id="recent-title">Son satışlar</h2><span class="meta" id="recent-meta"></span></div>
         <div class="recent" id="recent"></div>
         <button class="more" id="recent-more" hidden>Daha fazla fiş göster</button>
       </div>
 
-      <div class="card">
+      <div class="card" data-acc="groups">
         <div class="card-h"><h2>Ürün türü</h2><span class="meta">Kodlu ürün / Saat / Tamir / Pil …</span></div>
         <div class="list" id="groups"></div>
       </div>
@@ -907,18 +918,18 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-acc="onbrands">
         <div class="card-h"><h2>Markalar</h2><span class="meta" id="on-brands-meta"></span></div>
         <div class="list" id="on-brands"></div>
         <button class="more" id="on-brands-more" hidden>Tüm markaları göster</button>
       </div>
 
-      <div class="card">
+      <div class="card" data-acc="onchan">
         <div class="card-h"><h2>Pazaryeri dağılımı</h2></div>
         <div id="on-channels"></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-acc="onorders">
         <div class="card-h"><h2>Siparişler</h2><span class="meta" id="on-orders-meta"></span></div>
         <div class="recent" id="on-list"></div>
         <button class="more" id="on-more" hidden>Daha fazla sipariş göster</button>
@@ -946,7 +957,7 @@
         <div id="a-split"></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-acc="abrands">
         <div class="card-h"><h2>Markalar</h2><span class="meta" id="a-brands-meta"></span></div>
         <div class="keys"><span><i></i>Mağaza</span><span><i class="o"></i>Online</span><span style="color:var(--ink3)">adete göre</span></div>
         <div class="list" id="a-brands"></div>
@@ -961,7 +972,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 23;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 24;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -1850,8 +1861,72 @@
     $('recv-note').textContent = 'Veresiye (açık hesap) satılıp borcu hâlâ açık olan müşteriler; Nebim cari bakiyesinden (borç − tahsilat). Seçilen tarihten bağımsız, bugünkü durum. Tahsilat girilince borç kapanır ve müşteri listeden düşer.' + cr;
   }
   $('recv-more').onclick = () => { recvAll = true; renderReceivables(); };
+  // ---------- Akordeon kartlar (yalnızca görünüm) ----------
+  // data-acc="anahtar" olan kartlar başlığa dokununca açılır/kapanır; varsayılan kapalı (data-acc-open: varsayılan açık).
+  // Durum bu telefonda localStorage'da (nm.acc) saklanır. Kapalıyken başlıkta kısa özet görünür.
+  const LS_ACC = 'nm.acc';
+  let accState = {}; try { accState = JSON.parse(localStorage.getItem(LS_ACC) || '{}') || {}; } catch { accState = {}; }
+  const accCards = [...document.querySelectorAll('.card[data-acc]')];
+  const accIsOpen = (c) => (c.dataset.acc in accState ? !!accState[c.dataset.acc] : c.hasAttribute('data-acc-open'));
+  function accSet(c, open, save) {
+    c.classList.toggle('shut', !open);
+    c.querySelector('.card-h').setAttribute('aria-expanded', String(open));
+    if (save) { accState[c.dataset.acc] = open; try { localStorage.setItem(LS_ACC, JSON.stringify(accState)); } catch { /* yer yok */ } }
+  }
+  for (const c of accCards) {
+    const hd = c.querySelector('.card-h'), meta = hd.querySelector('.meta');
+    const r = el('div', { class: 'acc-r' });
+    if (meta) r.append(meta);
+    r.append(el('span', { class: 'acc-sum' }));
+    r.insertAdjacentHTML('beforeend', '<svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+    hd.append(r);
+    c.classList.add('acc');
+    hd.setAttribute('role', 'button'); hd.tabIndex = 0;
+    const toggle = () => accSet(c, c.classList.contains('shut'), true);
+    hd.addEventListener('click', toggle);
+    hd.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    accSet(c, accIsOpen(c), false);
+  }
+  // Kapalı başlıktaki özet: kartın kendi içeriğinden okunur (hesap yok)
+  const txt = (id) => ($(id) ? $(id).textContent.trim() : '');
+  const topSplit = (id) => {   // en büyük dilim: "Kredi kartı %62"
+    const row = document.querySelector(`#${id} .legend > div`); if (!row) return '';
+    return `${row.querySelector('.ln').textContent.split(' · ')[0]} ${row.querySelector('.lp').textContent}`;
+  };
+  const topList = (id) => {    // ilk sıra: "Casio 120.000 ₺"
+    const it = document.querySelector(`#${id} .item`); if (!it) return '';
+    return `${it.querySelector('.name').firstChild.textContent.trim()} ${it.querySelector('.top .val').textContent}`;
+  };
+  const join = (...a) => a.filter(Boolean).join(' · ');
+  const ACC_SUM = {
+    pay: () => { const n = document.querySelectorAll('#process .legend > div').length; return join(topSplit('process'), n > 1 ? `${n} tür` : ''); },
+    mp: () => txt('mp-meta'),
+    recv: () => join(txt('recv-total'), txt('recv-meta')),
+    chart: () => txt('c-meta'),
+    brands: () => join(topList('brands'), txt('brands-meta')),
+    cat: () => topSplit('genders'),
+    products: () => topList('products'),
+    recent: () => { const v = document.querySelector('#recent .r .val'); return join(txt('recent-meta'), v && !txt('recent-meta') ? `son ${v.textContent}` : ''); },
+    groups: () => topList('groups'),
+    onbrands: () => join(topList('on-brands'), txt('on-brands-meta')),
+    onchan: () => topSplit('on-channels'),
+    onorders: () => txt('on-orders-meta'),
+    abrands: () => join(topList('a-brands'), txt('a-brands-meta')),
+  };
+  function accRefresh() {
+    for (const c of accCards) {
+      const f = ACC_SUM[c.dataset.acc];
+      let s = ''; try { s = f ? f() : ''; } catch { s = ''; }
+      const e = c.querySelector('.acc-sum');
+      if (e.textContent !== s) e.textContent = s;   // aynıysa yazma (gözlemci kendini tetiklemesin)
+    }
+  }
+  new MutationObserver(() => { cancelAnimationFrame(accRefresh.t); accRefresh.t = requestAnimationFrame(accRefresh); })
+    .observe(document.getElementById('content').parentElement, { childList: true, subtree: true, characterData: true });
+
   function goReceivables() {
     const card = $('recvcard'); if (card.hidden) return;
+    accSet(card, true, true);   // Alacaklar kartını aç, sonra oraya kay
     card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
   }
