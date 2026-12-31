@@ -946,7 +946,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 20;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 21;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -1419,7 +1419,7 @@
   const PROCESS = { R: 'Peşin satış', RI: 'Taksitli satış' };
   // Ödeme şekli fişin gerçek ödeme satırlarından gelir (Peşin/Taksitli satış türüdür, ödeme şekli değil).
   const PAY = { K: 'Kredi kartı', N: 'Nakit', B: 'Banka (havale/EFT)', M: 'Mobil ödeme', H: 'Hediye kartı', C: 'Kredi çeki', D: 'Diğer', A: 'Açık hesap (taksit)' };
-  const MP_NAME = { PT: 'Trendyol', PH: 'Hepsiburada', PN: 'N11', PF: 'FLO', PA: 'Amazon', PC: 'Çiçeksepeti', PP: 'Pazarama' };
+  const MP_NAME = { PT: 'Trendyol', PH: 'Hepsiburada', PN: 'N11', PF: 'FLO', PA: 'Amazon', PC: 'Çiçeksepeti', PP: 'Pazarama', PW: 'Web sitesi' };
   for (const [c, n] of Object.entries(MP_NAME)) PAY[c] = `${n} (pazar yeri)`;
   const payLabel = (pay) => (pay && pay.length ? pay.map(([c]) => PAY[c] || c).join(' + ') : '');
   const monthCache = new Map();
@@ -1792,7 +1792,7 @@
   }
 
   // Pazar yeri tahsilatı: pazar yeri kart tipi / pazar yeri EFT hesabıyla ödenen fişler (mağaza cirosundan çıkarılmış)
-  const MP_COLOR = { PT: 'var(--k-ty)', PH: 'var(--k-hb)', PN: 'var(--k-n11)', PF: 'var(--p-m)', PA: 'var(--p-h)', PC: 'var(--p-n)', PP: 'var(--p-b)' };
+  const MP_COLOR = { PT: 'var(--k-ty)', PH: 'var(--k-hb)', PN: 'var(--k-n11)', PF: 'var(--p-m)', PA: 'var(--p-h)', PC: 'var(--p-n)', PP: 'var(--p-b)', PW: 'var(--k-web)' };
   function renderMarket(P) {
     const list = (P.marketplace || []).filter((x) => x.gross !== 0);
     $('mpcard').hidden = !list.length;
