@@ -251,6 +251,13 @@
 
   /* Son satışlar */
   .recent { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .recv-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 2px 0 12px; }
+  .recv-top span { color: var(--ink2); font-weight: 600; font-size: 14px; }
+  .recv-top b { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; }
+  .legend .go { cursor: pointer; }
+  .legend .go .ln::after { content: ' ›'; color: var(--ink3); }
+  @keyframes recvflash { from { box-shadow: 0 0 0 3px var(--accent, #7a5cff); } to { box-shadow: 0 0 0 3px transparent; } }
+  .flash { animation: recvflash 1.4s ease-out; }
   .recent .r { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: center; }
   .recent .r:last-child { border-bottom: 0; padding-bottom: 0; }
   .recent .r:first-child { padding-top: 0; }
@@ -831,6 +838,14 @@
         <div class="paynote">1 Ocak 2027'den itibaren pazar yeri ödemesiyle (pazar yeri EFT hesabı / kart tipi) girilen fişler. Online satışın parası olduğu için mağaza cirosuna ve Tümü toplamına dahil değil; adet, fiş sayısı ve markalarda yer almaya devam eder. Online ciro Ticimax'tan sayılır.</div>
       </div>
 
+      <div class="card" id="recvcard" hidden>
+        <div class="card-h"><h2>Alacaklar</h2><span class="meta" id="recv-meta"></span></div>
+        <div class="recv-top"><span>Toplam alacak</span><b id="recv-total">—</b></div>
+        <div class="recent" id="recv"></div>
+        <button class="more" id="recv-more" hidden>Tümünü göster</button>
+        <div class="paynote" id="recv-note">Veresiye (açık hesap) satılıp borcu hâlâ açık olan müşteriler; Nebim cari bakiyesinden (borç − tahsilat). Seçilen tarihten bağımsız, bugünkü durum. Tahsilat girilince borç kapanır ve müşteri listeden düşer.</div>
+      </div>
+
       <div class="card">
         <div class="card-h"><h2 id="c-title">Saatlik satış</h2><span class="meta" id="c-meta"></span></div>
         <div class="readout" id="c-readout" aria-live="polite"></div>
@@ -946,7 +961,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 22;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 23;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -1727,6 +1742,7 @@
     }
     renderProcess(P);
     renderMarket(P);
+    renderReceivables();
     if (P._receipts) renderReceipts(P); else renderRecent();
   }
   $('products-more').onclick = () => { showAllProducts = true; render(); };
@@ -1759,7 +1775,7 @@
   const PROCESS_COLOR = { R: 'var(--accent)', RI: 'var(--accent2)' };
   const PAY_COLOR = { K: 'var(--p-k)', N: 'var(--p-n)', B: 'var(--p-b)', M: 'var(--p-m)', H: 'var(--p-h)', C: 'var(--p-c)', D: 'var(--p-d)', A: 'var(--p-a)' };
 
-  function renderSplit(box, items, colorOf, aria, unitOf) {
+  function renderSplit(box, items, colorOf, aria, unitOf, onPick) {
     box.replaceChildren();
     const list = (items || []).filter((x) => x.gross > 0);
     const total = list.reduce((s, x) => s + x.gross, 0);
@@ -1773,9 +1789,15 @@
       const sw = el('span', { class: 'sw' }); sw.style.background = color;
       // Cam görünümünde her satırın altında kendi renginde oran çubuğu (klasikte gizli)
       const lb = el('i'); lb.style.width = `${(x.gross / total) * 100}%`; lb.style.background = color;
-      legend.append(el('div', {}, sw, el('span', { class: 'ln', text: `${x.name} · ${unitOf ? unitOf(x) : `${qty(x.qty)} adet`}` }),
+      const row = el('div', {}, sw, el('span', { class: 'ln', text: `${x.name} · ${unitOf ? unitOf(x) : `${qty(x.qty)} adet`}` }),
         el('span', { class: 'lv', text: tl(x.gross) }), el('span', { class: 'lp', text: `%${nf0.format((x.gross / total) * 100)}` }),
-        el('span', { class: 'lbar', 'aria-hidden': 'true' }, lb)));
+        el('span', { class: 'lbar', 'aria-hidden': 'true' }, lb));
+      const pick = onPick && onPick(x);
+      if (pick) {
+        row.classList.add('go'); row.setAttribute('role', 'button'); row.tabIndex = 0;
+        row.onclick = pick; row.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+      }
+      legend.append(row);
     }
     box.append(split, legend);
   }
@@ -1785,7 +1807,8 @@
     if (P.byPayment) {
       // Fiş sayısı: her fiş bir kez, en çok ödendiği türde (parçalı ödemede tutar türlere bölünür)
       renderSplit($('process'), P.byPayment, (x) => PAY_COLOR[x.code] || 'var(--general)', 'Ödeme şekli dağılımı',
-        (x) => (x.receipts ? `${nf0.format(x.receipts)} fiş` : 'parçalı ödemede'));
+        (x) => (x.receipts ? `${nf0.format(x.receipts)} fiş` : 'parçalı ödemede'),
+        (x) => (x.code === 'A' && data.receivables ? goReceivables : null));   // Açık hesap -> Alacaklar listesi
     } else {   // eski veri: ödeme satırı bilgisi yok
       renderSplit($('process'), P.byProcess, (x) => PROCESS_COLOR[x.code] || 'var(--general)', 'Satış türü dağılımı');
     }
@@ -1795,6 +1818,42 @@
     if (c && c.count) note.textContent = `Bu dönemde taksit tahsilatı: ${tl(c.gross)} · ${nf0.format(c.count)} ödeme (fişten ayrı, ciroya dahil değil)`;
     else if (c && hasA) note.textContent = 'Açık hesap: taksitli satışta fişte ödenmeyen kalan tutar; müşteri sonradan öder.';
     note.hidden = !(c && (c.count || hasA));
+    // Not satırına dokununca da Alacaklar listesine git
+    note.classList.toggle('go', !!data.receivables); note.style.cursor = data.receivables ? 'pointer' : '';
+    note.onclick = data.receivables ? goReceivables : null;
+  }
+
+  // Alacaklar: veresiye satılıp borcu açık müşteriler (Nebim cari bakiyesi; dönemden bağımsız, bugünkü durum).
+  // Yalnızca müşteri adı, kalan tutar ve son işlem tarihi gösterilir.
+  let recvAll = false;
+  const dYear = (s) => { const d = pd(s); return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
+  function renderReceivables() {
+    const R = data.receivables, card = $('recvcard');
+    card.hidden = !R;
+    if (!R) return;
+    $('recv-total').textContent = tl(R.total);
+    $('recv-meta').textContent = R.count ? `${nf0.format(R.count)} müşteri` : '';
+    const box = $('recv'); box.replaceChildren();
+    if (!R.count) box.append(el('div', { class: 'empty', text: 'Açık alacak yok.' }));
+    const list = recvAll ? R.list : R.list.slice(0, 10);
+    for (const x of list) {
+      const letter = (x.name || '?').trim().charAt(0).toLocaleUpperCase('tr-TR');
+      box.append(el('div', { class: 'r' },
+        el('div', { class: 'av', text: letter }),
+        el('div', { style: 'min-width:0' },
+          el('div', { class: 'what', text: x.name }),
+          el('div', { class: 'when', text: x.last ? `Son işlem ${dYear(x.last)}` : '' })),
+        el('div', { class: 'val', text: tl(x.amount) })));
+    }
+    $('recv-more').hidden = recvAll || R.list.length <= 10;
+    const cr = R.credit && R.credit.count ? ` Ayrıca ${nf0.format(R.credit.count)} müşterinin ${tl(R.credit.total)} fazla ödemesi (alacağı) var; toplama dahil değil.` : '';
+    $('recv-note').textContent = 'Veresiye (açık hesap) satılıp borcu hâlâ açık olan müşteriler; Nebim cari bakiyesinden (borç − tahsilat). Seçilen tarihten bağımsız, bugünkü durum. Tahsilat girilince borç kapanır ve müşteri listeden düşer.' + cr;
+  }
+  $('recv-more').onclick = () => { recvAll = true; renderReceivables(); };
+  function goReceivables() {
+    const card = $('recvcard'); if (card.hidden) return;
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
   }
 
   // Pazar yeri tahsilatı: pazar yeri kart tipi / pazar yeri EFT hesabıyla ödenen fişler (mağaza cirosundan çıkarılmış)
