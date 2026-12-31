@@ -754,7 +754,13 @@
   .ua-run.on { background: rgba(127,127,127,.14); }
   .ua-det summary { cursor: pointer; font-weight: 600; color: var(--ink2); font-size: 13.5px; }
   .ua-det pre { margin: 8px 0 0; font: 11px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink2);
-    background: rgba(127,127,127,.08); border-radius: 10px; padding: 8px; max-height: 260px; overflow: auto; }  /* Görünüm seçimi (menüde) */
+    background: rgba(127,127,127,.08); border-radius: 10px; padding: 8px; max-height: 260px; overflow: auto; }  .gf-filt { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gf-chip { border: 0; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; background: rgba(127,127,127,.12); color: var(--ink2); cursor: pointer; }
+  .gf-chip.on { background: #1c1c1e; color: #fff; }
+  @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .gf-chip.on { background: #f2f2f7; color: #111; } }
+  html[data-theme="dark"] .gf-chip.on { background: #f2f2f7; color: #111; }
+  .gf-sub { display: block; font-weight: 400; font-size: 12.5px; color: var(--ink3); margin-top: 2px; }
+  /* Görünüm seçimi (menüde) */
   .look-row { display: grid; gap: 8px; padding: 10px 12px 12px; }
   .look-row .lt { font-size: 12.5px; color: var(--ink3); font-weight: 600; }
   .look-row .seg { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
@@ -804,6 +810,15 @@
       <span class="go" aria-hidden="true">›</span>
     </button>
   </div>
+  <div class="dr-sec">Faturalar</div>
+  <div class="dr-group">
+    <button class="dr-item" id="m-gf">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg></span>
+      <span class="tx"><b>Gelen faturalar</b><span id="m-gf-st">Hepsiburada e-faturam · her gün 10:00</span></span>
+      <span class="go" aria-hidden="true">›</span>
+    </button>
+  </div>
+
   <div class="dr-sec">Diğer</div>
   <div class="dr-group">
     <button class="dr-item" id="m-refresh">
@@ -841,6 +856,23 @@
   </div>
   <div class="dr-foot" id="dr-foot">Mağaza: Nebim V3 · Online: Ticimax</div>
 </nav>
+
+<!-- ===== Gelen faturalar sayfası (menüden açılır; salt okunur) ===== -->
+<section class="uapage" id="gf-page" role="dialog" aria-modal="true" aria-labelledby="gf-title" hidden>
+  <header class="ua-top">
+    <button class="iconbtn" id="gf-back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+    <h2 id="gf-title">Gelen faturalar</h2>
+    <span class="ua-sub">son 30 gün</span>
+  </header>
+  <div class="ua-body">
+    <div class="ua-card">
+      <div class="ua-head"><span class="ua-dot" id="gf-dot" aria-hidden="true"></span><div class="txt" id="gf-msg" role="status">—</div></div>
+      <div class="gf-filt" id="gf-filt" role="tablist" aria-label="Eşleşme durumu"></div>
+      <div class="ua-note">Hepsiburada e-faturam'daki gelen faturalar Nebim'le karşılaştırılır. Nebim'e henüz hiçbir şey yazılmaz.</div>
+    </div>
+    <div class="ua-card ua-brands" id="gf-list"></div>
+  </div>
+</section>
 
 <!-- ===== Ürün aktarımı sayfası (menüden açılır) ===== -->
 <section class="uapage" id="ua-page" role="dialog" aria-modal="true" aria-labelledby="ua-title" hidden>
@@ -1115,7 +1147,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 31;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 32;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
   const STALE_MIN = 45;
@@ -1228,7 +1260,7 @@
   function openMenu() {
     if (menuOpen || $('app').hidden) return;
     menuOpen = true; menuFocus = document.activeElement;
-    renderShopMenu(); pullRender(); uaRender(); menuStatus();
+    renderShopMenu(); pullRender(); uaRender(); gfRender(); menuStatus();
     const d = $('drawer'), s = $('scrim');
     s.hidden = false; d.inert = false; d.setAttribute('aria-hidden', 'false');
     $('menu-btn').setAttribute('aria-expanded', 'true');
@@ -1841,7 +1873,7 @@
     placePill();
     renderShop();
     updateStamp();
-    pullRender(); uaRender();
+    pullRender(); uaRender(); gfRender();
     $('rangecard').hidden = tab !== 'range';
     if (tab === 'range') { if (!$('r-from').value) initRange(); rangeMin(); }
     $('content').hidden = shop !== 'magaza'; $('online').hidden = shop !== 'online'; $('all').hidden = shop !== 'tumu';
@@ -2526,6 +2558,48 @@
     setTimeout(() => { pg.hidden = true; }, 220);
     if (uaPrevFocus && uaPrevFocus.focus) uaPrevFocus.focus({ preventScroll: true });
   }
+  // ---- Gelen faturalar ----
+  const GF_DURUM = { tam: ['Tam eşleşiyor', 'ok'], 'urun-eksik': ['Ürün eksik', 'te'], 'cari-yok': ['Cari yok', 'te'], gider: ['Mal faturası değil', ''], girilmis: ['Zaten girilmiş', 'ok'], hata: ['Okunamadı', 'er'] };
+  const GF_SIRA = ['tam', 'urun-eksik', 'cari-yok', 'girilmis', 'gider', 'hata'];
+  let gfSel = 'mal';   // 'mal' = gider dışındakiler (varsayılan), 'hepsi' ya da tek bir durum kodu
+  function gfRender() {
+    const g = (data && data.gelenFatura) || null;
+    const fs = (g && g.faturalar) || [], say = (g && g.sayac) || {};
+    const mal = fs.filter((x) => x.kod !== 'gider').length;
+    $('m-gf-st').textContent = g ? `${hhmm(g.zaman)} · ${mal} mal faturası${say.tam ? `, ${say.tam} tam eşleşen` : ''}` : 'Hepsiburada e-faturam · her gün 10:00';
+    if ($('gf-page').hidden) return;
+    $('gf-dot').className = 'ua-dot' + (!g ? '' : g.hata ? ' err' : ' ok');
+    $('gf-msg').innerHTML = !g ? 'Henüz kontrol yapılmadı. Her gün 10:00\'da kendiliğinden çalışır.'
+      : `Son kontrol: <b>${hhmm(g.zaman)}</b> · ${fs.length} fatura` + (g.hata ? `<br>⚠ Son deneme başarısız (${hhmm(g.hata.zaman)}): ${esc(g.hata.mesaj)}` : '');
+    const chips = [['mal', `Mal faturaları ${mal}`], ...GF_SIRA.filter((k) => say[k]).map((k) => [k, `${GF_DURUM[k][0]} ${say[k]}`]), ['hepsi', `Hepsi ${fs.length}`]];
+    $('gf-filt').innerHTML = chips.map(([k, l]) => `<button type="button" role="tab" class="gf-chip${k === gfSel ? ' on' : ''}" aria-selected="${k === gfSel}" data-k="${k}">${esc(l)}</button>`).join('');
+    const list = fs.filter((x) => gfSel === 'hepsi' || (gfSel === 'mal' ? x.kod !== 'gider' : x.kod === gfSel));
+    $('gf-list').innerHTML = !list.length ? '<div class="ua-empty">Bu grupta fatura yok.</div>' : list.map((x) => {
+      const [dl, dc] = GF_DURUM[x.kod] || [x.kod, ''];
+      const t = x.toplam != null ? (x.para && x.para !== 'TRY' ? `${nf0.format(x.toplam)} ${esc(x.para)}` : tl(x.toplam)) : '';
+      const eks = (x.eksik || []).map((s) => `<li class="sk"><b>${esc(s.ad || s.kod || '—')}</b><small>${s.kod && s.kod !== s.ad ? esc(s.kod) + ' · ' : ''}${s.miktar != null ? s.miktar + ' adet · ' : ''}${s.tutar != null ? tl(s.tutar) : ''}</small></li>`).join('');
+      const bilgi = `<li><small>${esc(x.no)} · ${x.nebimTedarikci ? 'Nebim carisi ' + esc(x.nebimTedarikci) : 'Nebim\'de tedarikçi carisi yok'} · ${x.eslesenSatir}/${x.satirSayisi} satır eşleşti</small></li>`;
+      return `<details class="ua-b"><summary><span class="bn">${esc(x.satici || '—')}<small class="gf-sub">${x.tarih ? x.tarih.split('-').reverse().join('.') : ''} · ${t}</small></span><span class="bc"><i class="${dc}">${dl}</i></span></summary><ul>${bilgi}${eks ? eks : ''}</ul></details>`;
+    }).join('');
+  }
+  let gfPrevFocus = null;
+  function openGfPage() {
+    closeMenu(true); gfPrevFocus = document.activeElement;
+    const pg = $('gf-page'); pg.hidden = false; document.documentElement.classList.add('locked');
+    pg.scrollTop = 0; gfRender(); requestAnimationFrame(() => pg.classList.add('in'));
+    setTimeout(() => $('gf-back').focus({ preventScroll: true }), 60);
+  }
+  function closeGfPage() {
+    const pg = $('gf-page'); if (pg.hidden) return;
+    pg.classList.remove('in'); document.documentElement.classList.remove('locked');
+    setTimeout(() => { pg.hidden = true; }, 220);
+    if (gfPrevFocus && gfPrevFocus.focus) gfPrevFocus.focus({ preventScroll: true });
+  }
+  $('m-gf').onclick = openGfPage;
+  $('gf-back').onclick = closeGfPage;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('gf-page').hidden) closeGfPage(); });
+  $('gf-filt').addEventListener('click', (e) => { const b = e.target.closest('.gf-chip'); if (!b) return; gfSel = b.dataset.k; gfRender(); });
+
   $('m-ua').onclick = openUaPage;
   $('ua-back').onclick = closeUaPage;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('ua-page').hidden) closeUaPage(); });
