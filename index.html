@@ -2510,7 +2510,7 @@
   // opt: { label, title, amount, sub, head: [düğüm], body: düğüm|[düğüm], foot: [düğüm], act: true (içerik kadar), move: [düğüm] (kapanınca yerine döner), onClose }
   function openSheet(opt) {
     const z = 60 + SHEETS.length * 3;
-    const bg = el('div', { class: 'sheet-bg' }); bg.style.zIndex = z;
+    const bg = el('div', { class: 'sheet-bg' }); bg.style.zIndex = z; bg.style.transition = 'none';   // kararma paneli parmakla birlikte izler
     const sh = el('div', { class: 'sheet' + (opt.act ? ' act' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': opt.label || opt.title || 'Panel' });
     sh.style.zIndex = z + 1;
     const xb = el('button', { class: 'sh-x', 'aria-label': 'Kapat', type: 'button' }); xb.innerHTML = CLOSE_SVG;
@@ -2621,6 +2621,7 @@
     sh.addEventListener('touchend', onEnd, { passive: true });
     sh.addEventListener('touchcancel', onEnd, { passive: true });
     bg.addEventListener('touchmove', (ev) => ev.preventDefault(), { passive: false });   // arka plan kaymasın
+    body.addEventListener('scroll', () => sh.classList.toggle('scrolled', body.scrollTop > 2), { passive: true });
     xb.onclick = () => S.close();
     bg.onclick = () => { if (opt.dismissible !== false) S.close(); };
     const esc = (ev) => { if (ev.key === 'Escape' && SHEETS[SHEETS.length - 1] === S) S.close(); };
