@@ -6,8 +6,8 @@
   // Görünüm (Cam / Klasik / Premium) ve tema (otomatik / gündüz / gece): sayfa çizilmeden uygulanır. Varsayılan <html> etiketinde sabittir.
   try {
     var lk = localStorage.getItem('nm.look'), th = localStorage.getItem('nm.theme');
-    // Önizleme (/preview/) ilk açılışta Premium ile açılır; seçim yine menüden değişir.
-    if (/\/preview\//.test(location.pathname) && !localStorage.getItem('nm.pv')) { localStorage.setItem('nm.pv', '1'); lk = 'premium'; localStorage.setItem('nm.look', lk); }
+    // v34: Premium tasarım bir kez kendiliğinden seçilir; sonra Menü → Görünüm'den istenen seçilir ve korunur.
+    if (!localStorage.getItem('nm.pm1')) { localStorage.setItem('nm.pm1', '1'); lk = 'premium'; localStorage.setItem('nm.look', lk); }
     if (lk === 'cam' || lk === 'klasik' || lk === 'premium') document.documentElement.setAttribute('data-look', lk);
     if (th === 'auto' || th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th);
   } catch (e) {}
