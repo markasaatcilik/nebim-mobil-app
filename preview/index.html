@@ -1634,7 +1634,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 40;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 41;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const PREVIEW = /\/preview\//.test(location.pathname);   // önizleme kopyası: bildirim ve önbellek canlıya bırakılır
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
@@ -2020,8 +2020,18 @@
   function renderBanner() {
     let m = errorMsg;
     if (!m && data && shop !== 'online' && ageMin() > STALE_MIN) m = `Mağaza verisi ${ageText(ageMin())} önce güncellendi. Mağaza bilgisayarı kapalı ya da internete bağlı olmayabilir.`;
+    if (!m) m = driveYedekUyari();
     $('banner').textContent = m; $('banner').classList.toggle('show', !!m);
     $('banner').classList.toggle('err', m.startsWith('⚠'));
+  }
+  // Drive yedeği (Nebim gece yedeğinin şifreli kopyası): hata ya da 2 günden eski ise uyarı
+  function driveYedekUyari() {
+    const d = data && data.driveYedek;
+    if (!d) return '';
+    if (d.durum && d.durum !== 'tamam') { const ms = d.mesaj ? String(d.mesaj).replace(/^Drive yedeği alınamadı:?\s*/i, '').trim() : ''; return `⚠ Drive yedeği alınamadı${ms ? ': ' + ms.replace(/[.!]?$/, '.') : '.'} Yerel yedekler sürüyor.`; }
+    const yas = d.zaman ? (Date.now() - Date.parse(d.zaman)) / 60000 : 0;
+    if (yas > 50 * 60) return `⚠ Drive yedeği ${ageText(yas)} önce alındı. Mağaza bilgisayarında Windows oturumu açık mı?`;
+    return '';
   }
   function ageText(min) {
     if (min < 1) return 'az';
