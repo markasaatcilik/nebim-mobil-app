@@ -1609,7 +1609,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 35;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 36;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const PREVIEW = /\/preview\//.test(location.pathname);   // önizleme kopyası: bildirim ve önbellek canlıya bırakılır
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
@@ -4106,8 +4106,22 @@
   // ---- Marka / distribütör süzgeci: arayüz ----
   // Distribütör grupları: bilgisayardaki program data.json'a markaTedarikci ({ marka: tedarikçi }) eklerse o kullanılır;
   // yoksa aşağıdaki bilinen eşleme. Listede olmayan markalar tek tek seçilebilir.
-  const DIST_DEFAULT = { 'Aydın Saat': ['Seiko', 'Lorus'], 'Ersa': ['Casio', 'Bulova'], 'Merkez Saat': ['Hislon', 'Momentus'], 'Essa Grup': ['Bigotti', 'Elle'],
-    'Ercan Saat': ['Tom Jones'], 'Akar': ['Reward'], 'Serhat Saat': ['David Guner'], 'Saat ve Saat': ['Cerruti 1881', 'Jacques Philippe'] };
+  // Tedarikçi -> marka listesi: Marka'nın "Tedarikçiler ve markalar" dosyası (1 Ocak 2027; Nebim'de kayıtlı markalar + birebir ürün eşleşmesi).
+  // "Kontrol gerekli" markalar eklenmedi. Bulova (Ersa) ve Jacques Philippe (Saat ve Saat) önceki bilgilerden.
+  const DIST_DEFAULT = {
+    'Ersa': ['Casio', 'Roamer', 'Swiss Military', 'Pierre Cardin', 'Reebok', 'Bulova'],
+    'Saat ve Saat': ['Calvin Klein', 'Cerruti 1881', 'Dkny', 'Guess', 'Lacoste', 'Roche Montre', 'Tommy Hilfiger', 'U.S. Polo Assn.', 'Wesse', 'Milano X Change', 'Jacques Philippe'],
+    'Arıkan Saat A.Ş.': ['Citizen', 'Essence', 'Gant', 'Lee Cooper', 'Quantum', 'Slazenger', 'Wainer', 'Beverly Hills Polo Club'],
+    'Essa Grup': ['Bigotti', 'Daniel Klein', 'Elle', 'Freelook', 'Q&Q', 'Santa Barbara Polo & Racquet Club', 'Valentino Orlandi'],
+    'Merkez Saat': ['Hislon', 'Momentus'],
+    'Arıkan İthalat': ['Ferrucci', 'Frank Alex', 'Jaga', 'JG. Polo Club'],
+    'Konyalı Saat': ['Nacar'],
+    'Aydın Saat': ['Seiko', 'Lorus'],
+    'Ercan Saat': ['Tom Jones'],
+    'Serhat Saat': ['David Guner', 'Dice Kayek', 'RMS Zeitmeister'],
+    'Akar Saat': ['Reward'],
+    'Aslan Saat': ['Orient'],
+  };
   function distOf() {   // marka anahtarı -> distribütör adı
     const m = new Map();
     for (const [d, bs] of Object.entries(DIST_DEFAULT)) for (const b of bs) m.set(bk(b), d);
