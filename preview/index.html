@@ -1082,6 +1082,11 @@
   html[data-bf] #paycard, html[data-bf] #mpcard, html[data-bf] #recvcard { display: none !important; }
   .bfbar .t { font-weight: 600; }
   .bf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+  .bf-dlist, .bf-blist { background: var(--surface2); border-radius: 14px; padding: 0 14px; margin: 4px 0 6px; }
+  .bf-dlist .sh-row, .bf-blist .sh-row { min-height: 52px; padding: 9px 0; }
+  .bf-dlist .sh-row .tx span, .bf-blist .sh-row .tx span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bf-part { flex: none; font-size: 12px; font-weight: 650; color: var(--ink2); background: var(--line); border-radius: 999px; padding: 3px 8px; }
+  .sh-row[aria-checked="mixed"] .chk { display: none; }
   .bf-chips .gf-chip { text-align: left; }
   .bf-chips .gf-chip small { font-weight: 500; opacity: .75; }
   html[data-look="premium"] .rh-x.rh-f.on { background: var(--pm-brand); color: var(--pm-brand-ink); box-shadow: none; }
@@ -1629,7 +1634,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 39;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 40;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const PREVIEW = /\/preview\//.test(location.pathname);   // önizleme kopyası: bildirim ve önbellek canlıya bırakılır
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
@@ -4288,16 +4293,17 @@
     if (S.closing) return;
     const D = distOf();
     const draw = () => {
-      const chips = el('div', { class: 'bf-chips' });
+      const chips = el('div', { class: 'bf-dlist' });
       const dists = [...new Set(keys.map((k) => D.get(k)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
       for (const d of dists) {
-        const ks = keys.filter((k) => D.get(k) === d), on = ks.every((k) => sel.has(k));
-        const c = el('button', { class: 'gf-chip' + (on ? ' on' : ''), type: 'button', 'aria-pressed': String(on) },
-          document.createTextNode(d), el('small', { text: ` · ${ks.map((k) => bfDisp.get(k)).join(', ')}` }));
-        c.onclick = () => { haptic(); for (const k of ks) on ? sel.delete(k) : sel.add(k); draw(); };
+        const ks = keys.filter((k) => D.get(k) === d), n = ks.filter((k) => sel.has(k)).length, on = n === ks.length;
+        const names = ks.map((k) => bfDisp.get(k) || k).sort((a, b) => a.localeCompare(b, 'tr'));
+        const c = row(d, `${ks.length} marka · ${names.join(', ')}`, on, () => { haptic(); for (const k of ks) on ? sel.delete(k) : sel.add(k); draw(); });
+        c.setAttribute('role', 'checkbox');
+        if (n && !on) { c.setAttribute('aria-checked', 'mixed'); c.insertBefore(el('span', { class: 'bf-part', text: `${n}/${ks.length}` }), c.querySelector('.chk')); }
         chips.append(c);
       }
-      const list = el('div', {});
+      const list = el('div', { class: 'bf-blist' });
       for (const k of keys) {
         const b = row(bfDisp.get(k) || k, D.get(k) || 'Distribütör bilgisi yok', sel.has(k), () => { haptic(); sel.has(k) ? sel.delete(k) : sel.add(k); draw(); });
         b.setAttribute('role', 'checkbox'); list.append(b);
