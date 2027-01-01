@@ -979,7 +979,8 @@
   html[data-look="premium"] .rh-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   html[data-look="premium"] .rh-x:active { transform: scale(.96); }
   /* Bölümler: Özet ve Raporlar */
-  html[data-look="premium"][data-sec="ozet"] [data-only="rapor"], html[data-look="premium"][data-sec="rapor"] [data-only="ozet"] { display: none !important; }
+  /* Özet sekmesi diğer temalardaki gibi tüm ayrıntıları gösterir (marka, cinsiyet, kategori, ürünler…); Raporlar sekmesi yalnız rapor kartlarını */
+  html[data-look="premium"][data-sec="rapor"] [data-only="ozet"] { display: none !important; }
   html[data-look="premium"] #app #rangecard { display: none; }
 
   /* ---- Kartlar ---- */
@@ -1628,7 +1629,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 38;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 39;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const PREVIEW = /\/preview\//.test(location.pathname);   // önizleme kopyası: bildirim ve önbellek canlıya bırakılır
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
