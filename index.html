@@ -1326,7 +1326,7 @@
       </div>
       <div class="ua-err" id="ua-err" hidden></div>
       <button class="btn-p" id="ua-run">Şimdi aktar</button>
-      <div class="ua-note">Her gün 12:00'de kendiliğinden çalışır. Nebim'de olmayan ürünler eklenir; mevcut kartlara dokunulmaz.</div>
+      <div class="ua-note">Her gün 12:00'de kendiliğinden çalışır. Nebim'de olmayan ürünler eklenir; 12:00'deki çalışmada fiyatı değişen ürünler de güncellenir (aşağıdaki Fiyat güncelleme kartı).</div>
     </div>
     <div class="ua-h">Fiyat güncelleme</div>
     <div class="ua-card">
@@ -1342,7 +1342,7 @@
       </div>
       <div class="ua-err" id="fg-err" hidden></div>
       <button class="btn-p" id="fg-run">Fiyat güncelle</button>
-      <div class="ua-note">Yalnızca bu düğmeye basınca çalışır. Nebim'deki satış fiyatları Ticimax'taki normal fiyata çekilir, indirimli fiyat kullanılmaz. Önce yedek alınır ve geri alınabilir. Stoğa dokunulmaz.</div>
+      <div class="ua-note">Her gün 12:00'de yeni ürün aktarımından sonra kendiliğinden çalışır; bu düğmeyle istediğin an da çalıştırabilirsin. Nebim'deki satış fiyatları Ticimax'taki normal fiyata çekilir, indirimli fiyat kullanılmaz. Önce yedek alınır ve geri alınabilir. Stoğa dokunulmaz.</div>
     </div>
     <div class="ua-card ua-brands" id="fg-brands" hidden></div>
     <div class="ua-h" id="ua-brand-h">Marka özeti</div>
@@ -1628,7 +1628,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 37;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 38;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const PREVIEW = /\/preview\//.test(location.pathname);   // önizleme kopyası: bildirim ve önbellek canlıya bırakılır
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
@@ -3152,7 +3152,7 @@
     navSync();
   }
   // ---------- Fiyat güncelleme (Ticimax normal fiyatı → Nebim) ----------
-  // Yalnızca elle: "Fiyat güncelle" özel depoda "Fiyat güncelleme isteği" issue'su açar; bilgisayar 3 dakikada bir bakar,
+  // Her gün 12:00 aktarımından sonra kendiliğinden (kaynak gunluk) ya da elle: "Fiyat güncelle" özel depoda "Fiyat güncelleme isteği" issue'su açar; bilgisayar 3 dakikada bir bakar,
   // önce yedek alır, sonra günceller. Sonuç data.json'daki fiyatGuncelleme alanından okunur. Stoğa dokunulmaz.
   const LS_FG = 'nm.fg', FG_TITLE = 'Fiyat güncelleme isteği';
   let fgSending = false, fgTimer = null, fgLastErr = '';
@@ -3175,8 +3175,8 @@
     else if (f) {
       cls = f.durum === 'hata' ? 'err' : 'ok';
       const ne = f.durum === 'tamam' ? `${f.guncellenen || 0} ürünün fiyatı güncellendi` : f.durum === 'yok' ? 'fiyatı değişen ürün yoktu' : 'hata, fiyatlar değişmedi';
-      html = `Son güncelleme: <b>${hhmm(f.zaman)}</b> · ${ne}`;
-    } else html = 'Henüz çalışmadı. Yalnızca sen basınca çalışır.';
+      html = `Son güncelleme: <b>${hhmm(f.zaman)}</b> (${KAYNAK[f.kaynak] || 'otomatik'}) · ${ne}`;
+    } else html = 'Henüz çalışmadı. Her gün 12:00\'de kendiliğinden çalışır.';
     $('fg-dot').className = 'ua-dot' + (cls ? ' ' + cls : '');
     $('fg-msg').innerHTML = html;
     const late = pend && (Date.now() - pend.at) / 60000 >= UA_WARN_MIN;
