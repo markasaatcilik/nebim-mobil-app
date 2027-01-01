@@ -809,6 +809,7 @@
   .sheet .sh-body > :first-child { margin-top: 0; }
   .sheet.kb .sh-body { padding-bottom: 16px; }
   .sheet-bg { -webkit-tap-highlight-color: transparent; }
+  html.sheet-open, html.sheet-open body { overflow: hidden; }
   .sh-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 10px 2px; border: 0; border-top: 1px solid var(--line);
     background: none; text-align: left; cursor: pointer; color: inherit; font: inherit; }
   .sh-row:first-child { border-top: 0; }
@@ -908,11 +909,12 @@
       --c3: #2cc3b0; --c4: #8b85ff;
     }
   }
-  /* overflow-x: clip kaydırma kabı oluşturmaz; böylece üst menü gerçekten sabit kalır (hidden bunu bozuyordu) */
-  html[data-look="premium"], html[data-look="premium"] body { overflow-x: clip; }
+  /* Kök öğeye (html/body) taşma ayarı verilmez: iPhone'da sabit alt menüyü sayfayla birlikte kaydırıp ortada bırakıyordu
+     ve üst menünün yapışmasını bozuyordu. Yatay taşmayı .wrap kendisi keser. */
+  html[data-look="premium"], html[data-look="premium"] body { overflow-x: visible; }
   html[data-look="premium"] .sheet:focus { outline: none; }
   html[data-look="premium"] body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; letter-spacing: -0.003em;
-    padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
   html[data-look="premium"] .wrap { max-width: 640px; padding: 0 16px; }
   html[data-look="premium"] .btn-p, html[data-look="premium"] .setup .btn, html[data-look="premium"] .sh-btn.pri { background: var(--pm-brand); color: var(--pm-brand-ink); }
   html[data-look="premium"] .btn-p:disabled { background: var(--surface2); color: var(--ink3); }
@@ -931,6 +933,7 @@
   html[data-look="premium"] .storesel { margin: 0; gap: 2px; }
   html[data-look="premium"] .storesel .chev { width: 16px; height: 16px; stroke: var(--ink3); stroke-width: 2.4; margin-top: 1px; }
   html[data-look="premium"] .status { font-size: 12px; color: var(--ink3); margin-top: 0; gap: 5px; }
+  html[data-look="premium"] .status #updated { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   html[data-look="premium"] .dot { width: 7px; height: 7px; margin-left: 1px; box-shadow: none; }
   html[data-look="premium"] .iconbtn { width: 38px; height: 38px; background: var(--surface2); box-shadow: none; }
   html[data-look="premium"] .iconbtn svg { stroke: var(--ink); width: 18px; height: 18px; stroke-width: 1.9; }
@@ -1072,6 +1075,15 @@
   html[data-look="premium"] .cmp p { margin: 3px 0 0; display: flex; justify-content: space-between; gap: 6px; font-size: 12.5px; color: var(--ink2); }
   html[data-look="premium"] .cmp p b { color: var(--ink); font-weight: 650; white-space: nowrap; }
   .cmp { display: none; }
+  /* Süzgeç açıkken fişin tamamına ait kartlar (ödeme, pazar yeri, alacak) gizlenir */
+  html[data-bf] #paycard, html[data-bf] #mpcard, html[data-bf] #recvcard { display: none !important; }
+  .bfbar .t { font-weight: 600; }
+  .bf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+  .bf-chips .gf-chip { text-align: left; }
+  .bf-chips .gf-chip small { font-weight: 500; opacity: .75; }
+  html[data-look="premium"] .rh-x.rh-f.on { background: var(--pm-brand); color: var(--pm-brand-ink); box-shadow: none; }
+  html[data-look="premium"] .rap-head { flex-wrap: wrap; }
+  html[data-look="premium"] .rh-t { flex: 1 1 140px; }
   html[data-look="premium"] #a-split .legend { display: none; }
   html[data-look="premium"] header.top.folded::before { background: color-mix(in srgb, var(--surface) 97%, transparent); }
 
@@ -1083,27 +1095,34 @@
   html[data-look="premium"] .is-loading .kpi { --sk1: var(--surface2); --sk2: var(--line); }
   @keyframes pmSk { to { background-position: -200% 0; } }
 
-  /* ---- Alt menü: beş bölüm, hafif cam, ana ekran çubuğunun üstünde ---- */
+  /* ---- Alt menü: Apple'ın yeni yüzen cam sekme çubuğu gibi; yuvarlak, kenarlardan içeride, ana ekran çubuğunun üstünde ---- */
   html[data-look="premium"] .tabbar:not([hidden]) { display: grid; }
-  html[data-look="premium"] .tabbar { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; grid-template-columns: repeat(5, 1fr);
-    padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-    background: var(--bar-glass); border-top: 1px solid var(--bar-line); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
-  html[data-look="premium"] .tabbar button { position: relative; z-index: 1; border: 0; background: none; display: grid; justify-items: center; gap: 2px; padding: 5px 0 3px;
-    min-height: 50px; color: var(--ink3); font-size: 10.5px; font-weight: 600; cursor: pointer; transition: color .2s; }
-  html[data-look="premium"] .tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease-spring); }
+  html[data-look="premium"] .tabbar { position: fixed; z-index: 50; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right));
+    bottom: max(10px, calc(env(safe-area-inset-bottom) - 8px)); grid-template-columns: repeat(5, 1fr); padding: 5px; border-radius: 32px;
+    background: var(--tb-glass); border: 1px solid var(--tb-edge);
+    box-shadow: 0 10px 30px rgba(10, 15, 25, .16), 0 1px 0 rgba(255, 255, 255, .55) inset, 0 -1px 0 rgba(0, 0, 0, .03) inset;
+    -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); transform: translateZ(0); }
+  html[data-look="premium"] { --tb-glass: rgba(250, 251, 253, .72); --tb-edge: rgba(255, 255, 255, .75); --tb-lens: rgba(25, 33, 45, .075); }
+  html[data-look="premium"][data-theme="dark"] { --tb-glass: rgba(30, 35, 44, .66); --tb-edge: rgba(255, 255, 255, .10); --tb-lens: rgba(255, 255, 255, .11); }
+  @media (prefers-color-scheme: dark) { html[data-look="premium"][data-theme="auto"] { --tb-glass: rgba(30, 35, 44, .66); --tb-edge: rgba(255, 255, 255, .10); --tb-lens: rgba(255, 255, 255, .11); } }
+  html[data-look="premium"][data-theme="dark"] .tabbar { box-shadow: 0 12px 34px rgba(0, 0, 0, .45), 0 1px 0 rgba(255, 255, 255, .08) inset; }
+  @media (prefers-color-scheme: dark) { html[data-look="premium"][data-theme="auto"] .tabbar { box-shadow: 0 12px 34px rgba(0, 0, 0, .45), 0 1px 0 rgba(255, 255, 255, .08) inset; } }
+  html[data-look="premium"] .tabbar button { position: relative; z-index: 1; border: 0; background: none; display: grid; justify-items: center; align-content: center; gap: 1px;
+    min-height: 54px; padding: 0; color: var(--ink2); font-size: 10.5px; font-weight: 600; cursor: pointer; border-radius: 27px; transition: color .2s; }
+  html[data-look="premium"] .tabbar svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease-spring); }
   html[data-look="premium"] .tabbar button[aria-current="page"] { color: var(--ink); }
-  html[data-look="premium"] .tabbar button[aria-current="page"] svg { transform: translateY(-1px) scale(1.04); }
-  html[data-look="premium"] .tabbar button:active svg { transform: scale(.9); }
-  html[data-look="premium"] .tb-ind { position: absolute; z-index: 0; top: 8px; left: max(8px, env(safe-area-inset-left)); height: 30px;
-    width: calc((100% - 2 * max(8px, env(safe-area-inset-left))) / 5); transition: transform .4s var(--ease-spring); pointer-events: none; }
-  html[data-look="premium"] .tb-ind::before { content: ""; position: absolute; left: 50%; top: 0; width: 56px; height: 30px; margin-left: -28px; border-radius: 999px; background: var(--accent-soft); }
-  html[data-look="premium"] .tb-badge { position: absolute; top: 5px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--down); box-shadow: 0 0 0 2px var(--surface); }
-  @media (min-width: 720px) {
-    html[data-look="premium"] .tabbar { left: 50%; right: auto; width: 520px; margin-left: -260px; bottom: calc(14px + env(safe-area-inset-bottom)); padding: 6px 8px; border-radius: 22px;
-      border: 1px solid var(--bar-line); box-shadow: 0 12px 34px rgba(16,24,40,.14); }
-    html[data-look="premium"] .tb-ind { left: 8px; width: calc((100% - 16px) / 5); }
+  html[data-look="premium"] .tabbar button[aria-current="page"] svg { stroke-width: 2.1; }
+  html[data-look="premium"] .tabbar button:active svg { transform: scale(.88); }
+  /* Seçili bölümün arkasındaki mercek: kayarak geçer */
+  html[data-look="premium"] .tb-ind { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 5); border-radius: 27px;
+    background: var(--tb-lens); transition: transform .42s var(--ease-spring); pointer-events: none; }
+  html[data-look="premium"] .tb-badge { position: absolute; top: 7px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--down); box-shadow: 0 0 0 2px var(--surface); }
+  @media (min-width: 720px) { html[data-look="premium"] .tabbar { left: 50%; right: auto; width: 480px; margin-left: -240px; } }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    html[data-look="premium"] { --tb-glass: rgba(250, 251, 253, .97); }
+    html[data-look="premium"][data-theme="dark"] { --tb-glass: rgba(30, 35, 44, .97); }
   }
-  html[data-look="premium"] .toast { bottom: calc(84px + env(safe-area-inset-bottom)); background: var(--pm-brand); color: var(--pm-brand-ink); }
+  html[data-look="premium"] .toast { bottom: calc(92px + env(safe-area-inset-bottom)); background: var(--pm-brand); color: var(--pm-brand-ink); }
   html[data-look="premium"] .toast.err { background: var(--down); color: #fff; }
 
   /* ---- Menü bölümü: soldan çekmece yerine tam sayfa (alt menüde "Menü") ---- */
@@ -1128,7 +1147,7 @@
   html[data-look="premium"] .ua-top { background: var(--bar-glass); border-bottom: 1px solid var(--bar-line); padding: calc(10px + env(safe-area-inset-top)) 16px 12px; }
   html[data-look="premium"] .ua-top h2 { font-size: 18px; font-weight: 700; }
   html[data-look="premium"] .ua-top .iconbtn { display: none; }
-  html[data-look="premium"] .ua-body { padding: 14px 16px calc(110px + env(safe-area-inset-bottom)); }
+  html[data-look="premium"] .ua-body { padding: 14px 16px calc(112px + env(safe-area-inset-bottom)); }
   html[data-look="premium"] .ua-card { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: var(--r-md); }
   html[data-look="premium"] .ua-nums div { background: var(--surface2); }
   html[data-look="premium"] .gf-chip { background: var(--surface2); color: var(--ink2); }
@@ -1219,6 +1238,11 @@
     <button class="dr-item" id="m-refresh">
       <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
       <span class="tx"><b>Yenile</b><span id="m-refresh-st">Son veriyi şimdi getir</span></span>
+    </button>
+    <button class="dr-item" id="m-filter">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></span>
+      <span class="tx"><b>Marka / distribütör süzgeci</b><span id="m-filter-st">Seiko, Lorus gibi markalar ya da distribütör</span></span>
+      <span class="go" aria-hidden="true">›</span>
     </button>
     <button class="dr-item" id="m-export">
       <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></span>
@@ -1398,9 +1422,14 @@
         <button id="pullbar-act" hidden></button>
         <button class="x" id="pullbar-x" aria-label="Kapat" hidden>×</button>
       </div>
+      <div class="pullbar bfbar" id="bfbar" role="status" hidden>
+        <div class="t" id="bfbar-t"></div>
+        <button id="bfbar-edit">Değiştir</button>
+        <button class="x" id="bfbar-x" aria-label="Süzgeci kaldır">×</button>
+      </div>
       </div>
     </header>
-    <div class="rap-head" id="rap-head"><div class="rh-t"><span id="rap-period"></span><b id="rap-total"></b></div><button type="button" class="rh-x" id="rap-export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v6h14v-6"/></svg>Dışa aktar</button></div>
+    <div class="rap-head" id="rap-head"><div class="rh-t"><span id="rap-period"></span><b id="rap-total"></b></div><button type="button" class="rh-x rh-f" id="rap-filter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Süzgeç</button><button type="button" class="rh-x" id="rap-export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v6h14v-6"/></svg>Dışa aktar</button></div>
 
     <!-- Tarih aralığı: üç görünümde de ortak -->
     <div class="card range" id="rangecard" hidden>
@@ -1580,7 +1609,7 @@
 <script>
 'use strict';
 (() => {
-  const APP_VER = 34;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
+  const APP_VER = 35;   // sw.js içindeki önbellek sürümüyle (nm-shell-v17) aynı tutun
   const PREVIEW = /\/preview\//.test(location.pathname);   // önizleme kopyası: bildirim ve önbellek canlıya bırakılır
   const LS_CFG = 'nm.cfg', LS_DATA = 'nm.data', LS_TAB = 'nm.tab', LS_SHOP = 'nm.shop';
   const AUTO_REFRESH_MS = 2 * 60 * 1000;
@@ -2136,22 +2165,41 @@
   const storeCache = new Map();          // "from|to" -> aggregate sonucu
   const onlineCache = new Map();         // "from|to" -> o tarihlerdeki online siparişler
   let viewReq = 0, triedKey = '', viewBusy = false;
-  const needsStore = () => shop === 'tumu' || (shop === 'magaza' && (tab === 'yesterday' || tab === 'range'));
+  // ---------- Marka / distribütör süzgeci: seçili markalarla raporlar ve dışa aktarma ----------
+  // Süzgeç açıkken mağaza rakamları geçmiş ay dosyalarındaki fiş satırlarından, yalnızca seçili markaların
+  // satırlarıyla toplanır (aynı aggregate). Ödeme satırları fişin tamamına ait olduğu için süzgeçte gösterilmez.
+  const LS_BF = 'nm.bf';
+  const bk = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('tr-TR');
+  let bfNames = []; try { bfNames = JSON.parse(localStorage.getItem(LS_BF)) || []; } catch { bfNames = []; }
+  let bfSet = new Set(bfNames.map(bk));
+  const bfOn = () => bfSet.size > 0;
+  const inBF = (name) => !bfOn() || bfSet.has(bk(name));
+  const bfSig = () => (bfOn() ? [...bfSet].sort().join(',') : '');
+  const skey = (a, b) => `${a}|${b}${bfOn() ? '|' + bfSig() : ''}`;
+  function filterFile(f) {
+    const items = f.items || {}, receipts = [];
+    for (const r of f.receipts || []) {
+      const ls = r[5].filter(([key]) => { const it = items[key]; return it && it[0] === 1 && inBF(it[3]); });
+      if (ls.length) receipts.push([r[0], r[1], r[2], r[3], r[4], ls]);
+    }
+    return { items, receipts };
+  }
+  const needsStore = () => shop === 'tumu' || (shop === 'magaza' && (tab === 'yesterday' || tab === 'range' || bfOn()));
   const needsOnline = () => shop !== 'magaza';
   const needsLoad = () => !!data && (needsStore() || needsOnline());
-  const viewKey = () => { const rg = periodRange(); return `${shop}|${rg.from}|${rg.to}`; };
+  const viewKey = () => { const rg = periodRange(); return `${shop}|${rg.from}|${rg.to}|${bfSig()}`; };
   function viewReady() {
     const rg = periodRange(), k = `${rg.from}|${rg.to}`;
-    return (!needsStore() || storeCache.has(k)) && (!needsOnline() || (onIndex && onlineCache.has(k)));
+    return (!needsStore() || storeCache.has(skey(rg.from, rg.to))) && (!needsOnline() || (onIndex && onlineCache.has(k)));
   }
   async function loadStore(a, b, force) {
-    const k = `${a}|${b}`;
+    const k = skey(a, b);
     if (!force && storeCache.has(k)) return storeCache.get(k);
     const cur = data.today.slice(0, 7), months = monthsBetween(a, b), files = [];
     for (let i = 0; i < months.length; i += 6) {   // en fazla 6 istek aynı anda
       files.push(...await Promise.all(months.slice(i, i + 6).map((m) => loadMonth(m, force && m === cur))));
     }
-    const P = aggregate(files, a, b);
+    const P = aggregate(bfOn() ? files.map(filterFile) : files, a, b);
     storeCache.set(k, P);
     return P;
   }
@@ -2306,8 +2354,8 @@
   // Mağaza görünümünün dönem verisi: Bugün/Hafta/Ay/Yıl hazır rapordan, Dün ve Tarih geçmiş ay dosyalarından.
   function currentP() {
     if (!data) return null;
-    if (tab !== 'yesterday' && tab !== 'range') return data.periods[tab];
-    const rg = periodRange(), P = storeCache.get(`${rg.from}|${rg.to}`);
+    if (tab !== 'yesterday' && tab !== 'range' && !bfOn()) return data.periods[tab];
+    const rg = periodRange(), P = storeCache.get(skey(rg.from, rg.to));
     return P ? { ...P, label: rg.label } : null;
   }
 
@@ -2506,6 +2554,7 @@
   }
   const SHEETS = [];   // açık paneller (en üstteki sonda)
   let sheetScrollY = 0;
+  const blockOutside = (ev) => { if (!ev.target.closest || !ev.target.closest('.sheet')) ev.preventDefault(); };
   const CLOSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   // opt: { label, title, amount, sub, head: [düğüm], body: düğüm|[düğüm], foot: [düğüm], act: true (içerik kadar), move: [düğüm] (kapanınca yerine döner), onClose }
   function openSheet(opt) {
@@ -2523,10 +2572,10 @@
     for (const n of [].concat(opt.body || [])) if (n) body.append(n);
     const foot = el('div', { class: 'sh-foot' }); for (const n of opt.foot || []) if (n) foot.append(n);
     sh.append(top, body, foot);
-    if (!SHEETS.length) {   // arka planı kilitle (iOS: body sabitlenir, kaydırma konumu saklanır)
+    if (!SHEETS.length) {   // arka planı kilitle: sayfa yerinden oynatılmaz, yalnızca panel dışındaki kaydırma engellenir
       sheetScrollY = window.scrollY;
-      document.body.style.top = `-${sheetScrollY}px`;
-      document.body.classList.add('sheet-lock');
+      document.documentElement.classList.add('sheet-open');
+      document.addEventListener('touchmove', blockOutside, { passive: false });
     }
     document.body.append(bg, sh);
     const S = { el: sh, bg, body, top, opt, moved, focus: document.activeElement, closing: false };
@@ -2573,7 +2622,7 @@
       const finish = () => {
         sh.remove(); bg.remove();
         for (const [n, parent, next] of moved) if (parent) parent.insertBefore(n, next && next.parentNode === parent ? next : null);
-        if (!SHEETS.length) { document.body.classList.remove('sheet-lock'); document.body.style.top = ''; window.scrollTo(0, sheetScrollY); }
+        if (!SHEETS.length) { document.documentElement.classList.remove('sheet-open'); document.removeEventListener('touchmove', blockOutside); if (Math.abs(window.scrollY - sheetScrollY) > 2) window.scrollTo(0, sheetScrollY); }
         if (S.focus && S.focus.focus && document.contains(S.focus)) S.focus.focus({ preventScroll: true });
         if (opt.onClose) opt.onClose();
       };
@@ -3227,7 +3276,7 @@
     for (const s of orders) {
       const [, , , , , iptal, kanal, , lines] = s;
       if (fk && kanal !== fk) continue;
-      const ls = lines.filter((l) => !fm || (l[2] || NO_BRAND) === fm);
+      const ls = lines.filter((l) => (!fm || (l[2] || NO_BRAND) === fm) && inBF(l[2] || NO_BRAND));
       if (!ls.length) continue;
       if (iptal === 2) { T.odenmedi++; continue; }   // ödemesi alınmamış deneme: ciroya ve listeye girmez
       const amount = r2(ls.reduce((t, l) => t + (iptal || l[5] ? 0 : l[4]), 0));
@@ -3364,7 +3413,7 @@
       const [, , , , , iptal, , , lines] = s;
       if (iptal) continue;
       let any = false;
-      for (const l of lines) { if (l[5]) continue; any = true; add(l[2] || NO_BRAND, false, 'o', l[3], l[4]); }
+      for (const l of lines) { if (l[5] || !inBF(l[2] || NO_BRAND)) continue; any = true; add(l[2] || NO_BRAND, false, 'o', l[3], l[4]); }
       if (any) onOrders++;
     }
     const brands = [...m.values()].map((b) => ({ ...b, sq: r2(b.sq), oq: r2(b.oq), sg: r2(b.sg), og: r2(b.og), q: r2(b.sq + b.oq), g: r2(b.sg + b.og) }))
@@ -3377,7 +3426,7 @@
 
   function renderAll() {
     const rg = periodRange(), k = `${rg.from}|${rg.to}`;
-    const P = storeCache.get(k), orders = onlineCache.get(k);
+    const P = storeCache.get(skey(rg.from, rg.to)), orders = onlineCache.get(k);
     if (!P || !orders) return;
     const A = allAggregate(P, orders), S = A.S, O = A.O, G = r2(S.g + O.g);
     $('a-period').textContent = `${rg.label} · ${rangeText(rg)}`;
@@ -3664,7 +3713,7 @@
     if (foldRaf) return;
     foldRaf = requestAnimationFrame(() => {
       foldRaf = 0;
-      if (!isPremium() || document.body.classList.contains('sheet-lock')) return;
+      if (!isPremium() || document.documentElement.classList.contains('sheet-open')) return;
       const y = window.scrollY, dy = y - lastY;
       if (y < 60) { setFold(false); lastY = y; return; }
       if (dy > 8) { setFold(true); lastY = y; } else if (dy < -10) { setFold(false); lastY = y; } else if (Math.abs(dy) > 40) lastY = y;
@@ -3702,7 +3751,7 @@
 
   // Tümü: mağaza ve online yan yana (ekrandaki toplamlardan; yeni hesap yok, ortalama = ciro ÷ fiş)
   function renderCmp() {
-    const rg = periodRange(), k = `${rg.from}|${rg.to}`, P = storeCache.get(k), orders = onlineCache.get(k);
+    const rg = periodRange(), k = `${rg.from}|${rg.to}`, P = storeCache.get(skey(rg.from, rg.to)), orders = onlineCache.get(k);
     const box = $('a-cmp'); if (!P || !orders) { box.replaceChildren(); return; }
     const A = allAggregate(P, orders), S = A.S, O = A.O;
     const col = (name, c, g, q, n, nl, al) => el('div', {},
@@ -3802,6 +3851,14 @@
     if (c) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', c));
   }
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { syncThemeColor(); fitText(); });
+  if (window.visualViewport) {   // iOS: klavye kapandıktan ya da ekran döndükten sonra sabit menüler yerine otursun
+    let vvH = visualViewport.height;
+    visualViewport.addEventListener('resize', () => {
+      const h = visualViewport.height;
+      if (h > vvH + 60) requestAnimationFrame(() => window.scrollTo(window.scrollX, window.scrollY));
+      vvH = h;
+    });
+  }
   addEventListener('resize', () => { measureFold(); fitText(); });
 
   // =====================================================================
@@ -3814,7 +3871,8 @@
   function exportModel() {
     if (!data) return null;
     const rg = periodRange(), when = rg.from === rg.to ? fmtD(rg.from) : `${fmtD(rg.from)} – ${fmtD(rg.to)}`;
-    const M = { title: `Marka Saatçilik · ${shopName(shop)}`, lines: [`${rg.label} · ${when}`], kpis: [], sections: [], file: `satis_${slug(shopName(shop))}_${rg.from}${rg.from !== rg.to ? '_' + rg.to : ''}` };
+    const M = { title: `Marka Saatçilik · ${shopName(shop)}`, lines: [`${rg.label} · ${when}`], kpis: [], sections: [], file: `satis_${slug(shopName(shop))}${bfOn() ? '_' + slug(bfLabel(true)).slice(0, 40) : ''}_${rg.from}${rg.from !== rg.to ? '_' + rg.to : ''}` };
+    if (bfOn()) M.lines.push(`Marka süzgeci: ${bfLabel()}`);
     const stamp = new Date().toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     if (shop === 'magaza') {
       const P = currentP(); if (!P) return null;
@@ -3848,7 +3906,7 @@
         M.sections.push({ title: 'Son satışlar', cols: [['Tarih', 't'], ['Saat', 't'], ['Ürün', 't'], ['Ödeme', 't'], ['Tutar', 'tl']], rows: data.recent.map((r) => [fmtD(r.date), r.time, (r.item || 'Satış') + (r.lines > 1 ? ` +${r.lines - 1}` : '') + (r.isReturn ? ' (iade)' : ''), r.payment || r.process || '', r.gross]) });
       }
       const R = data.receivables;
-      if (R && R.list && R.list.length) M.sections.push({ title: 'Alacaklar', cols: [['Müşteri', 't'], ['Kalan borç', 'tl'], ['Son işlem', 't']], rows: R.list.map((x) => [x.name, x.amount, fmtD(x.last)]), note: `Bugünkü durum (seçilen tarihten bağımsız). Toplam ${tl(R.total)}.` });
+      if (R && R.list && R.list.length && !bfOn()) M.sections.push({ title: 'Alacaklar', cols: [['Müşteri', 't'], ['Kalan borç', 'tl'], ['Son işlem', 't']], rows: R.list.map((x) => [x.name, x.amount, fmtD(x.last)]), note: `Bugünkü durum (seçilen tarihten bağımsız). Toplam ${tl(R.total)}.` });
     } else if (shop === 'online') {
       const onP = onlineP(); if (!onP || !onState) return null;
       const A = onAggregate(onP.orders), T = A.T;
@@ -3862,7 +3920,7 @@
         rows: A.list.map((o) => { const [, no, d, t, durum, iptal, kanal] = o.s; const first = o.ls[0] || [];
           return [fmtD(d), t, no, kanal, (first[1] || 'Sipariş') + (o.ls.length > 1 ? ` +${o.ls.length - 1}` : ''), iptal ? `iptal/iade (${durum})` : durum, iptal ? o.gross : o.amount]; }) });
     } else {
-      const k = `${rg.from}|${rg.to}`, P = storeCache.get(k), orders = onlineCache.get(k); if (!P || !orders) return null;
+      const k = `${rg.from}|${rg.to}`, P = storeCache.get(skey(rg.from, rg.to)), orders = onlineCache.get(k); if (!P || !orders) return null;
       const A = allAggregate(P, orders), S = A.S, O = A.O;
       M.lines.push('Mağaza: Nebim V3 · Online: Ticimax · KDV dahil · iade/iptal düşülmüş');
       M.kpis = [['Toplam ciro', r2(S.g + O.g), 'tl'], ['Satılan adet', r2(S.q + O.q), 'n'], ['Fiş + sipariş', S.n + O.n, 'n'], [`${shopName('magaza')} ciro`, S.g, 'tl'], ['Online ciro', O.g, 'tl']];
@@ -4045,6 +4103,103 @@
     ];
     S = openSheet({ act: true, title: 'Dışa aktar', sub: `${M.title.replace('Marka Saatçilik · ', '')} · ${M.lines[0]}`, body: rows });
   }
+  // ---- Marka / distribütör süzgeci: arayüz ----
+  // Distribütör grupları: bilgisayardaki program data.json'a markaTedarikci ({ marka: tedarikçi }) eklerse o kullanılır;
+  // yoksa aşağıdaki bilinen eşleme. Listede olmayan markalar tek tek seçilebilir.
+  const DIST_DEFAULT = { 'Aydın Saat': ['Seiko', 'Lorus'], 'Ersa': ['Casio', 'Bulova'], 'Merkez Saat': ['Hislon', 'Momentus'], 'Essa Grup': ['Bigotti', 'Elle'],
+    'Ercan Saat': ['Tom Jones'], 'Akar': ['Reward'], 'Serhat Saat': ['David Guner'], 'Saat ve Saat': ['Cerruti 1881', 'Jacques Philippe'] };
+  function distOf() {   // marka anahtarı -> distribütör adı
+    const m = new Map();
+    for (const [d, bs] of Object.entries(DIST_DEFAULT)) for (const b of bs) m.set(bk(b), d);
+    const mt = data && data.markaTedarikci;
+    if (mt && typeof mt === 'object') for (const [b, d] of Object.entries(mt)) if (d) m.set(bk(b), String(d));
+    return m;
+  }
+  let bfDisp = new Map();   // marka anahtarı -> ekranda görünen ad
+  function bfLabel(short) {
+    const names = [...bfSet].map((k) => bfDisp.get(k) || bfNames.find((n) => bk(n) === k) || k);
+    const D = distOf(), ds = new Set([...bfSet].map((k) => D.get(k)));
+    if (ds.size === 1 && !ds.has(undefined)) {
+      const d = [...ds][0], all = [...D].filter(([, x]) => x === d).map(([k]) => k).filter((k) => bfDisp.has(k) || bfSet.has(k));
+      if (all.every((k) => bfSet.has(k))) return short ? d : `${d} (${names.join(', ')})`;
+    }
+    return names.length > 3 ? `${names.slice(0, 3).join(', ')} +${names.length - 3}` : names.join(', ');
+  }
+  function syncBF() {
+    document.documentElement.toggleAttribute('data-bf', bfOn());
+    $('bfbar').hidden = !bfOn();
+    if (bfOn()) $('bfbar-t').textContent = `Süzgeç: ${bfLabel()}`;
+    $('rap-filter').classList.toggle('on', bfOn());
+    $('m-filter-st').textContent = bfOn() ? bfLabel() : 'Seiko, Lorus gibi markalar ya da distribütör';
+  }
+  function setBF(names) {
+    bfNames = [...new Set(names)]; bfSet = new Set(bfNames.map(bk));
+    try { localStorage.setItem(LS_BF, JSON.stringify(bfNames)); } catch { /* yer yok */ }
+    showAllProducts = false; receiptLimit = 30; onLimit = 30; onAllBrands = false; allBrandsAll = false;
+    syncBF(); render(true); scrollTo(0, 0);
+  }
+  // Seçilebilir markalar: tüm geçmiş aylar + online aylar (bir kez yüklenir, sonra önbellekte)
+  async function collectBrands() {
+    const cnt = new Map();
+    const add = (name, q) => { if (!name) return; const k = bk(name); if (!bfDisp.has(k)) bfDisp.set(k, name); cnt.set(k, (cnt.get(k) || 0) + (q || 0)); };
+    const months = (data && data.historyMonths) || [];
+    for (let i = 0; i < months.length; i += 6) await Promise.all(months.slice(i, i + 6).map((m) => loadMonth(m).catch(() => null)));
+    for (const f of monthCache.values()) {
+      const it = f.items || {};
+      for (const r of f.receipts || []) for (const [key, q] of r[5]) { const x = it[key]; if (x && x[0] === 1 && x[3]) add(x[3], q); }
+    }
+    try {
+      if (!onIndex && cfg) onIndex = (await fetchFile('online/index.json')) || { aylar: [] };
+      const aylar = (onIndex && onIndex.aylar) || [];
+      for (let i = 0; i < aylar.length; i += 6) await Promise.all(aylar.slice(i, i + 6).map(async (m) => {
+        if (!onMonthCache.has(m)) onMonthCache.set(m, (await fetchFile(`online/${m}.json`)) || { s: [] });
+      }));
+      for (const f of onMonthCache.values()) for (const o of f.s || []) for (const l of o[8] || []) if (l[2]) add(l[2], l[3]);
+    } catch { /* online okunamazsa yalnızca mağaza markaları */ }
+    for (const n of bfNames) add(n, 0);
+    return [...cnt].sort((a, b) => b[1] - a[1] || (bfDisp.get(a[0]) || '').localeCompare(bfDisp.get(b[0]) || '', 'tr')).map(([k]) => k);
+  }
+  async function openBrandFilter() {
+    closeMenu(true);
+    const sel = new Set(bfSet);
+    const body = el('div', {}, el('p', { class: 'sh-msg', text: 'Markalar yükleniyor…' }));
+    const apply = el('button', { class: 'sh-btn pri', type: 'button', text: 'Uygula' });
+    const clear = el('button', { class: 'sh-btn', type: 'button', text: 'Süzgeci kaldır' });
+    const S = openSheet({ title: 'Marka ve distribütör', sub: 'Raporlar, grafikler ve Excel/PDF seçtiğiniz markalarla hazırlanır', body, foot: [apply, clear] });
+    apply.onclick = () => { haptic(); S.close(); setBF([...sel].map((k) => bfDisp.get(k) || k)); };
+    clear.onclick = () => { S.close(); if (bfOn()) setBF([]); };
+    let keys;
+    try { keys = await collectBrands(); } catch (e) { body.replaceChildren(el('p', { class: 'sh-msg', text: `Markalar okunamadı: ${e.message}` })); return; }
+    if (S.closing) return;
+    const D = distOf();
+    const draw = () => {
+      const chips = el('div', { class: 'bf-chips' });
+      const dists = [...new Set(keys.map((k) => D.get(k)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
+      for (const d of dists) {
+        const ks = keys.filter((k) => D.get(k) === d), on = ks.every((k) => sel.has(k));
+        const c = el('button', { class: 'gf-chip' + (on ? ' on' : ''), type: 'button', 'aria-pressed': String(on) },
+          document.createTextNode(d), el('small', { text: ` · ${ks.map((k) => bfDisp.get(k)).join(', ')}` }));
+        c.onclick = () => { haptic(); for (const k of ks) on ? sel.delete(k) : sel.add(k); draw(); };
+        chips.append(c);
+      }
+      const list = el('div', {});
+      for (const k of keys) {
+        const b = row(bfDisp.get(k) || k, D.get(k) || 'Distribütör bilgisi yok', sel.has(k), () => { haptic(); sel.has(k) ? sel.delete(k) : sel.add(k); draw(); });
+        b.setAttribute('role', 'checkbox'); list.append(b);
+      }
+      body.replaceChildren(
+        el('div', { class: 'sh-sec', text: 'Distribütör' }), dists.length ? chips : el('p', { class: 'sh-msg', text: 'Distribütör eşlemesi yok.' }),
+        el('div', { class: 'sh-sec', text: `Markalar · ${sel.size ? sel.size + ' seçili' : 'hepsi'}` }), list);
+      apply.textContent = sel.size ? `Uygula · ${sel.size} marka` : 'Tüm markalar';
+    };
+    draw(); S.remeasure();
+  }
+  $('m-filter').onclick = openBrandFilter;
+  $('rap-filter').onclick = openBrandFilter;
+  $('bfbar-edit').onclick = openBrandFilter;
+  $('bfbar-x').onclick = () => { haptic(); setBF([]); toast('Süzgeç kaldırıldı'); };
+  syncBF();
+
   $('m-export').onclick = openExportSheet;
   $('rap-export').onclick = openExportSheet;
 
